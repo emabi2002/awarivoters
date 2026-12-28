@@ -10,6 +10,20 @@
 | [Innovatrics IDV Toolkit + Enrollment SDK](https://developers.innovatrics.com/docs/embedded-biometrics/demos/contactless-fingerprints-demo/) | Its contactless demo performs on-device template extraction and matching. Partial capture can succeed with **one finger**; the minimum can be configured from 1 to 4. | Early-access demo and evaluation licence are available on request through sales; Android 12+ or iOS 17+ physical device. Confirm whether the production SDK supports a one-finger guided view rather than a four-finger hand placeholder. |
 | [Mobile-Technologies Fingerprint Xpress](https://mobile-technologies.com/products/isl-sdk-and-web-api/fingerprint-xpress/) | Explicit one-finger phone-camera capture, quality/liveness checks and an Android demo app. SDK supports Kotlin and React Native, among others. | Request SDK evaluation and quote. Public FAQ lists Android support only through Android 13, so test current field phones and get written confirmation for newer versions. Published pricing is by agent or transaction; no rates are shown. |
 
+## Free production use and published costs
+
+No complete, production-ready **free** one-finger phone-camera capture, quality, template and matching package has been verified. [SourceAFIS for Java](https://sourceafis.machinezoo.com/java) is Apache-2.0 licensed for production matching, but it expects an already suitable fingerprint image. It does not supply the guided contactless camera capture and quality pipeline. A public GitHub capture demo without an explicit production licence and measured performance is not a safe substitute.
+
+| Option | Public cost evidence | Fit for Awari |
+|---|---|---|
+| SourceAFIS plus custom capture | Matcher licence is free; capture development, validation and operating costs are not quantified. | Research path, not a deployment choice until one-finger image quality and error rates are measured. |
+| Fingerprint Xpress | Quote only. Vendor offers monthly **per agent** with unlimited transactions, or **per completed transaction** with unlimited agents. | Best first commercial quote for the exact single-finger workflow. Confirm current Android support in writing. |
+| Neurodactyl Mobile SDK | Quote only; on-device template extraction and matching are optional by request. | Best alternate single-finger evaluation, especially if a browser/mobile workflow is needed. |
+| Innovatrics IDV Toolkit + Enrollment SDK | Evaluation licence by request; production price not public. | Good technical comparison for local template matching, but confirm guided one-finger production UX. |
+| Neurotechnology Slap Verification SDK | Published €1,390 SDK includes 1,000 registration and 1,000 quality/segmentation transactions; additional registration transactions start at €0.69 for 1,000–1,999. Prices exclude local tax. | A price benchmark, **not the recommended one-finger product**: its documented core capture uses a four-finger slap. |
+
+There is no defensible lowest total price across the one-finger candidates without written quotes and a device/registration count. Request both per-agent and per-transaction quotations, including an offline activation option, matching, support, renewal, and deployment in PNG. Compare total cost at the same projected volume and pilot on the intended phones.
+
 ## Recommendation
 
 Start by requesting Neurodactyl's one-finger web demonstration and Innovatrics' evaluation build. The first directly fits a one-finger capture screen; the second demonstrates local template extraction and matching. Test Fingerprint Xpress if the vendor confirms support for the team's actual Android versions. TECH5 is not required. Do not claim that any SDK is selected, free, licensed, or integrated until its terms and trial results are reviewed.
@@ -34,4 +48,7 @@ The existing [camera step](../prototype/index.html) opens the phone camera and p
 - [Neurodactyl Mobile SDK one-finger mode](https://www.neurodactyl.com/mobileapp)
 - [Innovatrics contactless demo and evaluation access](https://developers.innovatrics.com/docs/embedded-biometrics/demos/contactless-fingerprints-demo/)
 - [Fingerprint Xpress one-finger SDK and device requirements](https://mobile-technologies.com/products/isl-sdk-and-web-api/fingerprint-xpress/)
+- [SourceAFIS Java licence and image-input documentation](https://sourceafis.machinezoo.com/java)
+- [Fingerprint Xpress pricing models](https://mobile-technologies.com/products/isl-sdk-and-web-api/fingerprint-xpress/)
+- [Neurotechnology Slap Verification published price list](https://neurotechnology.com/prices-slap-verification.html)
 - [NIST contactless fingerprint guidance](https://www.nist.gov/publications/contactless-fingerprint-capture-and-data-interchange-best-practice-recommendation-0)
