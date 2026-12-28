@@ -1,6 +1,5 @@
-// Copy into app/config.js only with a dedicated Awari project's public values.
-// Never put a secret/service-role key in browser code.
+// Public project connection only. Never put a secret/service-role key here.
 export const config = {
-  supabaseUrl: '',
-  publishableKey: ''
+  supabaseUrl: "https://pvncjufvgdccyibqelrw.supabase.co",
+  publishableKey: "sb_publishable_d55v3rznkXXDA08zmE2ueQ_zmlXifbJ"
 };
