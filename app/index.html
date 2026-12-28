@@ -17,8 +17,8 @@
     <p class="notice">Awari is a private record for the team. It does not register anyone on the PNG Electoral Commission roll or change that roll.</p>
 
     <section id="loginPanel" class="card login">
-      <h1>Staff sign in</h1>
-      <p class="muted">Only named staff accounts assigned to Awari can use this workspace.</p>
+      <h1>Administrator sign in</h1>
+      <p class="muted">This test phase is limited to the existing Awari administrator account.</p>
       <form id="loginForm">
         <label>Email<input name="email" type="email" required autocomplete="username"></label>
         <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
@@ -28,7 +28,7 @@
     </section>
 
     <div id="workspace" hidden>
-      <nav class="tabs" aria-label="Workspace"><button data-tab="register" class="active">Register</button><button data-tab="drafts">Offline drafts</button><button data-tab="records">Records</button><button data-tab="households">Households</button><button data-tab="monitor">Desktop monitor</button><button data-tab="reviews">Review cases</button><button data-tab="roll">Common roll (later)</button><button data-tab="areas" data-admin hidden>Areas</button><button data-tab="staff" data-admin hidden>Staff</button><button data-tab="audit" data-admin hidden>Audit</button><button data-tab="future">Future biometrics</button></nav>
+      <nav class="tabs" aria-label="Workspace"><button data-tab="register" class="active">Register</button><button data-tab="drafts">Offline drafts</button><button data-tab="records">Records</button><button data-tab="households">Households</button><button data-tab="monitor">Desktop monitor</button><button data-tab="reviews">Review cases</button><button data-tab="roll">Common roll (later)</button><button data-tab="areas" data-admin hidden>Areas</button><button data-tab="audit" data-admin hidden>Audit</button><button data-tab="future">Future biometrics</button></nav>
       <p id="staffLabel" class="muted"></p>
       <section id="register" class="tab card">
         <h1>New private registration</h1>
@@ -125,12 +125,6 @@
         <h1>Geographic reference</h1><p class="muted">Use verified spellings and boundaries before registering real people.</p>
         <form id="areaForm"><div class="grid"><label>Province *<input name="province" required></label><label>District *<input name="district" required></label><label>LLG *<input name="llg" required></label><label>Ward *<input name="ward" required></label><label>Village (optional)<input name="village"></label></div>
         <button class="primary">Add area</button><p id="areaMessage" class="feedback" role="status"></p></form><div id="areaRows"></div>
-      </section>
-      <section id="staff" class="tab card" hidden>
-        <h1>Staff assignments</h1><p class="muted">Create the named account in Supabase Auth first, then assign its Auth user ID here. Only an administrator can change staff access.</p>
-        <form id="staffForm"><div class="grid"><label>Auth user ID *<input name="user_id" required></label><label>Role *<select name="role"><option value="officer">Officer</option><option value="admin">Administrator</option></select></label>
-        <label>Province<input name="province"></label><label>District<input name="district"></label><label>LLG<input name="llg"></label><label>Ward<input name="ward"></label></div>
-        <button class="primary">Assign user</button><p id="staffMessage" class="feedback" role="status"></p></form><div id="staffRows"></div>
       </section>
       <section id="audit" class="tab card" hidden><h1>Audit history</h1><p class="muted">Recent record and review events, visible only to administrators.</p><div id="auditRows"></div></section>
       <section id="future" class="tab card" hidden>
