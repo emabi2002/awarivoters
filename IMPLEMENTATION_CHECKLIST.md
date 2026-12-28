@@ -6,8 +6,8 @@ Updated 28 December 2026. This is the implementation queue for the private regis
 |---|---|---|---|
 | 1 | Registration, household link, photo consent, duplicate warning, review action | Built in draft branch | Test on Android phone, tablet and desktop with fictional records |
 | 2 | Interrupted photo attachment | Retry control and stable object path built | Test upload failure and retry by original officer; verify one private object and audit event |
-| 3 | Named staff provisioning and MFA; disable public sign-up and leaked-password warning | Pending Auth configuration | Admin and two officers can sign in; MFA enforced; no public self-sign-up |
-| 4 | Cross-ward RLS, photo and staff-disable tests | Pending two test Auth users | An officer cannot view or alter another ward; disabled user loses data access |
+| 3 | Administrator-only pilot access | Built: one active admin enforced in database and UI; staff management hidden | Test the existing admin login; configure MFA and leaked-password protection; public sign-up adds no Awari assignment |
+| 4 | Later staff expansion and cross-ward tests | Deferred by owner for this phase | Add named officers only after admin pilot, then test ward isolation and revocation |
 | 5 | Restricted staging website | Deployed to Netlify with team sign-in protection | Authenticated browser/device test remains; connect Git deployment after pilot review |
 | 6 | Verified province/district/LLG/ward/village reference list | Pending authoritative pilot-area list | Field entry uses reviewed names; historic boundary/version mapping documented |
 | 7 | Privacy notice, consent text and retention schedule | Pending operating approval | English and Tok Pisin notices reviewed; staff know correction/contact process |
@@ -18,4 +18,8 @@ Updated 28 December 2026. This is the implementation queue for the private regis
 | 12 | Roll CSV import and comparison | Facility built, source deferred | Import only after permitted published copy is available, mapped and checked |
 | 13 | Bluetooth fingerprint and iris | Deferred | Select hardware/SDK and separate consent before any capture |
 
-Do not use the pilot for real registrations until priorities 3–11 pass. The connected Supabase project currently has no citizen, household or roll rows. The draft PR stays unmerged until the acceptance gate is complete. Staging: https://awari-registration-staging.netlify.app (Netlify team sign-in required). The current upload deploy is a snapshot and does not automatically follow GitHub pushes.
+Do not use the pilot for real registrations until administrator login, photo/device tests, consent, retention, offline and recovery gates pass. Staff expansion remains deferred. The connected Supabase project currently has no citizen, household or roll rows. The draft PR stays unmerged until the acceptance gate is complete. Staging: https://awari-registration-staging.netlify.app (Netlify team sign-in required). The current upload deploy is a snapshot and does not automatically follow GitHub pushes.
+
+## Administrator-only decision
+
+The owner requested that only the existing administrator use Awari during the first test. Migration `20261228065608_awari_single_admin_pilot.sql` blocks officer roles and more than one active staff row. The app requires the admin role and does not show staff assignment controls. A later migration and reviewed access plan will be needed before inviting officers.
