@@ -31,14 +31,18 @@ The [photo-first application](app/index.html) is separate from the fictional [pr
 - The officer enters name, geography, village and optional household/phone, records private-registry consent, and optionally records separate photo consent.
 - A photo is resized to JPEG and limited to 1 MB before upload. The person record is saved first, then the image is uploaded to a private bucket and linked. A failed photo step leaves the record and displays its Awari ID for review.
 - Recent records and exact-name lookup are subject to the officer's ward policy. Photo reads use the signed-in user's token. The desktop monitor shows 50 recent visible records and separate ward totals from the database.
-- Fingerprint and iris controls remain disabled. Roll CSV staging and comparison are present, while face matching, offline sync, bulk export and official enrolment are not implemented.
+- Fingerprint and iris controls remain disabled. Roll CSV staging and comparison are present, while face matching, bulk export and official enrolment are not implemented. An encrypted local draft and retryable sync pilot is present; it still needs real-device and interrupted-network validation.
 
 ## Production gaps
 
-Before a province-wide rollout, validate geographic codes, complete account invitation and MFA, add a photo attachment retry and orphan cleanup job, deletion and retention workflow, backups and restore drills, offline encrypted capture/sync, accessible English/Tok Pisin notices, and load tests at projected volume. An administrator must not treat this milestone as ready for 100,000 real registrations.
+Before a province-wide rollout, validate geographic codes, complete account invitation and MFA, add a photo attachment retry and orphan cleanup job, deletion and retention workflow, backups and restore drills, offline reload and lost-device recovery for the draft pilot, conflict-aware sync, accessible English/Tok Pisin notices, and load tests at projected volume. An administrator must not treat this milestone as ready for 100,000 real registrations.
 
 The repository is public. Never commit real people, photos, credentials, roll extracts, or project secrets.
 
 ## Extended modules
 
 The [core migrations](supabase/migrations/) add households, geographic references, staff assignment, staged CSV roll snapshots, paginated exact-match comparison, review cases, administrator corrections, audit events and real ward counts. [FULL_SYSTEM_STATUS.md](FULL_SYSTEM_STATUS.md) tracks what still needs testing and completion. A published roll snapshot is immutable; a staged import can be resumed using the same CSV checksum. Import only a copy whose use terms have been reviewed.
+
+## Encrypted draft pilot
+
+After online sign-in, the officer can unlock local drafts with a separate passphrase of at least 12 characters, save a record and optional resized photo in encrypted browser storage, and sync the same draft ID when online. The passphrase stays in memory for that session. A synced draft is deleted locally only after the server record and photo are verified. An interrupted attempt can be retried. Browser storage may be cleared by the device; a fresh offline page cannot sign in. Do not use this as the sole record of a real field visit until recovery, conflict, loss and device tests are complete.
