@@ -345,7 +345,7 @@ $('saveDraft').addEventListener('click', async () => {
       id, userId: api.session.user.id, savedAt: new Date().toISOString(),
       person: collectPerson(form, photo, id),
       photoBase64: photo ? await blobBase64(photo) : null,
-      photoObjectId: photo ? crypto.randomUUID() : null
+      photoObjectId: photo ? 'registration' : null
     });
     clearPreview(); form.reset(); $('photoInput').disabled = true; applyScope();
     await renderDrafts();
