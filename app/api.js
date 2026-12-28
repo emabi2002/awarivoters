@@ -18,7 +18,9 @@ export class AwariApi {
         const body = await response.json();
         detail = body.message || body.msg || body.error_description || body.error || '';
       } catch { /* The status is sufficient. */ }
-      throw new Error(detail || `Request failed (${response.status}).`);
+      const error = new Error(detail || `Request failed (${response.status}).`);
+      error.status = response.status;
+      throw error;
     }
     return response;
   }
@@ -94,13 +96,23 @@ export class AwariApi {
     return rows[0].id;
   }
 
-  async uploadPhoto(personId, blob) {
-    const path = `${personId}/${crypto.randomUUID()}.jpg`;
-    await this.request(`/storage/v1/object/awari-photos/${path}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'no-store' },
-      body: blob
-    });
+  async person(personId) {
+    const params = new URLSearchParams({ select: 'id,photo_path', id: `eq.${personId}`, limit: '1' });
+    const response = await this.request(`/rest/v1/awari_people?${params}`);
+    return (await response.json())[0] || null;
+  }
+
+  async uploadPhoto(personId, blob, objectId = crypto.randomUUID()) {
+    const path = `${personId}/${objectId}.jpg`;
+    try {
+      await this.request(`/storage/v1/object/awari-photos/${path}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'no-store' },
+        body: blob
+      });
+    } catch (error) {
+      if (error.status !== 409) throw error; // Same immutable path from an interrupted sync.
+    }
     const params = new URLSearchParams({ id: `eq.${personId}`, select: 'id,photo_path' });
     const response = await this.request(`/rest/v1/awari_people?${params}`, {
       method: 'PATCH',
