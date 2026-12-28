@@ -287,44 +287,11 @@ export function createModules(api, staff) {
       });form.reset();await areas();msg('areaMessage','Area added.');}
       catch(error){msg('areaMessage',error.message);}
     },{signal});
-    async function staffRows(){
-      const rows=await get('awari_staff',{select:'user_id,role,province,district,llg,ward,active',order:'created_at.desc',limit:'100'});
-      const container=$('staffRows');container.replaceChildren();
-      for(const row of rows){
-        const card=document.createElement('div');card.className='record';
-        card.append(text('div',`${row.user_id} • ${row.role} • ${row.active?'active':'disabled'} • ${row.ward||'all areas'}`));
-        if(row.user_id!==api.session.user.id){
-          const toggle=text('button',row.active?'Disable':'Enable');
-          toggle.type='button';
-          toggle.addEventListener('click',async()=>{
-          try{await patch('awari_staff',row.user_id,{active:!row.active},'user_id');await staffRows();}
-            catch(error){msg('staffMessage',error.message);}
-          },{signal});
-          card.append(toggle);
-        }
-        container.append(card);
-      }
-    }
-    $('staffForm').addEventListener('submit',async event=>{
-      event.preventDefault();const form=event.currentTarget;
-      try{
-        const role=field(form,'role');
-        const row={user_id:field(form,'user_id'),role,active:true,
-          province:role==='admin'?null:field(form,'province'),
-          district:role==='admin'?null:field(form,'district'),
-          llg:role==='admin'?null:field(form,'llg'),
-          ward:role==='admin'?null:field(form,'ward')};
-        if(role==='officer'&&['province','district','llg','ward'].some(k=>!row[k]))
-          throw new Error('An officer needs all four area fields.');
-        await post('awari_staff',row);form.reset();await staffRows();msg('staffMessage','Staff access assigned.');
-      }catch(error){msg('staffMessage',error.message);}
-    },{signal});
     async function audit(){
       const rows=await get('awari_audit',{select:'person_id,actor_id,event,occurred_at',order:'occurred_at.desc',limit:'100'});
       $('auditRows').replaceChildren(...rows.map(row=>text('p',`${row.occurred_at} • ${row.event} • person ${row.person_id} • actor ${row.actor_id}`)));
     }
     areas().catch(error=>msg('areaMessage',error.message));
-    staffRows().catch(error=>msg('staffMessage',error.message));
     audit().catch(error=>{$('auditRows').textContent=error.message;});
   }
   const load=async()=>{
