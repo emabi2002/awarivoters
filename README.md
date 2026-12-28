@@ -6,7 +6,7 @@ See [the full development plan](DEVELOPMENT_PLAN.md) for the complete delivery s
 
 ## Photo-first application
 
-A separate [photo registration application](app/index.html) now has staff sign-in, private person records, ward-scoped access policies, consented photo capture and private storage calls. Apply the [setup guide](PHOTO_MVP_SETUP.md) and [database migration](supabase/migrations/20261228_photo_registry.sql) to a **dedicated Awari project** before connecting it. No project credentials or real records are in this repository. Run the API tests with `npm test` (Node 20+). This is a development milestone and has not yet been connected to a live database or field tested.
+A separate [photo registration application](app/index.html) now has staff sign-in, private person records, ward-scoped access policies, consented photo capture and private storage calls. The [database migration](supabase/migrations/20261228_photo_registry.sql) has been applied to the dedicated Awari Voters Registration Supabase project, and the application uses its public project URL and publishable key. Follow the [setup guide](PHOTO_MVP_SETUP.md) to provision named staff. No secret key or real records are in this repository. Run the API tests with `npm test` (Node 20+). This is a development milestone connected to an empty database, but it has no staff accounts and has not been field tested.
 
 ## Try the fictional prototype
 
