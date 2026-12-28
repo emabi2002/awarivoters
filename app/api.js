@@ -76,7 +76,7 @@ export class AwariApi {
 
   async people(name = '') {
     const params = new URLSearchParams({
-      select: 'id,full_name,phone,province,district,llg,ward,village,household_ref,roll_assistance,consent_photo_at,photo_path,created_at',
+      select: 'id,full_name,phone,province,district,llg,ward,village,household_ref,roll_assistance,consent_photo_at,photo_path,created_by,created_at',
       order: 'created_at.desc',
       limit: '50'
     });
