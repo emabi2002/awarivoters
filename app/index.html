@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Awari | Private registration</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="../assets/awari-portrait-transparent.png" alt=""><div><strong>Awari Voters Registration</strong><small>Private field registry</small></div></div>
+    <div><span class="badge">PHOTO FIRST</span> <button id="signOut" class="quiet" hidden>Sign out</button></div>
+  </header>
+  <div class="shell">
+    <p class="notice">Awari is a private record for the team. It does not register anyone on the PNG Electoral Commission roll or change that roll.</p>
+
+    <section id="loginPanel" class="card login">
+      <h1>Administrator sign in</h1>
+      <p class="muted">This test phase is limited to the existing Awari administrator account.</p>
+      <form id="loginForm">
+        <label>Email<input name="email" type="email" required autocomplete="username"></label>
+        <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+        <button class="primary" type="submit">Sign in</button>
+      </form>
+      <p id="loginMessage" class="feedback" role="status"></p>
+    </section>
+
+    <div id="workspace" hidden>
+      <nav class="tabs" aria-label="Workspace"><button data-tab="register" class="active">Register</button><button data-tab="drafts">Offline drafts</button><button data-tab="records">Records</button><button data-tab="households">Households</button><button data-tab="monitor">Desktop monitor</button><button data-tab="reviews">Review cases</button><button data-tab="roll">Common roll (later)</button><button data-tab="areas" data-admin hidden>Areas</button><button data-tab="audit" data-admin hidden>Audit</button><button data-tab="future">Future biometrics</button></nav>
+      <p id="staffLabel" class="muted"></p>
+      <section id="register" class="tab card">
+        <h1>New private registration</h1>
+        <p class="muted">Explain the purpose and request separate permission before taking a registration photo. Photo capture is optional.</p>
+        <form id="personForm">
+          <div class="grid">
+            <label>Full name *<input name="full_name" required minlength="2" maxlength="160" autocomplete="off"></label>
+            <label>Phone (optional)<input name="phone" type="tel" maxlength="35" autocomplete="off"></label>
+            <label>Province *<input name="province" required maxlength="100"></label>
+            <label>District *<input name="district" required maxlength="100"></label>
+            <label>LLG *<input name="llg" required maxlength="100"></label>
+            <label>Ward *<input name="ward" required maxlength="100"></label>
+            <label>Village or settlement *<input name="village" required maxlength="120"></label>
+            <label>Household reference (optional)<input name="household_ref" maxlength="80"></label>
+          </div>
+          <label>Existing household (optional)<select id="householdSelect" name="household_id"><option value="">None selected</option></select></label>
+          <div class="search"><label>Find a household reference<input id="householdLookup" placeholder="Exact reference"></label><button id="householdLookupButton" type="button">Find household</button></div>
+          <label>Official roll assistance
+            <select name="roll_assistance">
+              <option value="not_checked">Not checked</option>
+              <option value="refer_official_check">Refer to PNGEC process</option>
+              <option value="person_reports_enrolled">Person reports enrolled</option>
+            </select>
+          </label>
+          <label class="choice"><input name="consent_private" type="checkbox" required><span>The person agrees to a record in Awari's private registry and understands that it is separate from official enrolment. *</span></label>
+          <label class="choice"><input id="photoConsent" name="consent_photo" type="checkbox"><span>The person separately agrees to a registration photograph for human identity review.</span></label>
+          <label>Registration photo
+            <input id="photoInput" name="photo" type="file" accept="image/jpeg,image/png,image/webp" capture="user" disabled>
+          </label>
+          <div id="photoBox" class="photo-box" hidden><img id="photoPreview" alt="Selected registration photo"><button id="removePhoto" type="button" class="quiet">Remove photo</button></div>
+          <p class="muted">The selected image is resized before upload. No face recognition is used.</p>
+          <button id="savePerson" class="primary" type="submit">Save private record</button>
+          <button id="saveDraft" type="button">Save encrypted offline draft</button>
+          <p id="saveMessage" class="feedback" role="status"></p>
+        </form>
+      </section>
+      <section id="drafts" class="tab card" hidden>
+        <h1>Encrypted offline drafts</h1>
+        <p class="muted">Unlock local drafts with a separate passphrase of at least 12 characters. The passphrase is never sent to Awari. If it is forgotten, those drafts cannot be recovered. Keep this page open to register while offline; sign in again when online to sync.</p>
+        <label>Local draft passphrase<input id="draftPassphrase" type="password" autocomplete="off"></label>
+        <button id="unlockDrafts" type="button">Unlock on this device</button>
+        <button id="syncDrafts" type="button" disabled>Sync drafts when online</button>
+        <p id="draftMessage" class="feedback" role="status"></p><div id="draftRows"></div>
+      </section>
+      <section id="records" class="tab card" hidden>
+        <h1>Recent private records</h1>
+        <p id="recordMessage" class="feedback" role="status"></p>
+        <div class="search"><label>Exact name search<input id="nameSearch" autocomplete="off" placeholder="Enter the full name"></label><button id="searchButton" type="button">Search</button><button id="recentButton" type="button">Recent 50</button></div>
+        <p class="muted">Search results are restricted to your assigned area. Similar names need human review.</p>
+        <div id="recordRows" class="record-list"></div>
+      </section>
+      <section id="monitor" class="tab card" hidden>
+        <h1>Desktop monitor</h1>
+        <div class="metrics"><div><strong id="recentCount">0</strong><span>Recent visible records</span></div><div><strong id="photoCount">0</strong><span>Recent records with photos</span></div><div><strong id="snapshotCount">0</strong><span>Published snapshots</span></div></div>
+        <p class="muted">The first two figures describe the 50 most recent records visible to this account. The ward totals below count all visible private records. Roll snapshots remain separate.</p>
+        <h2>Private registrations by ward</h2><div id="areaCounts"></div>
+        <h2>Compare a published snapshot when available</h2><label>Snapshot<select id="compareSnapshot"></select></label>
+        <button id="compareButton" type="button">Compare recent page</button><div id="comparisonRows"></div>
+        <p class="muted">Possible matches use exact name and geographic fields. Missing in this snapshot does not prove a person is absent from the official roll. All cases require human review.</p>
+      </section>
+      <section id="households" class="tab card" hidden>
+        <h1>Households</h1><p class="muted">Households group private records by location. They do not establish voting eligibility or preference.</p>
+        <form id="householdForm"><div class="grid">
+          <label>Household reference *<input name="household_ref" required maxlength="80"></label>
+          <label>Village *<input name="village" required maxlength="120"></label>
+          <label>Province *<input name="province" required></label><label>District *<input name="district" required></label>
+          <label>LLG *<input name="llg" required></label><label>Ward *<input name="ward" required></label>
+        </div><button class="primary">Create household</button><p id="householdMessage" class="feedback" role="status"></p></form>
+        <div id="householdRows" class="record-list"></div>
+      </section>
+      <section id="reviews" class="tab card" hidden>
+        <h1>Data review</h1><p class="muted">A possible duplicate or roll difference is a question for a reviewer, never an automatic deletion.</p>
+        <form id="reviewForm"><div class="grid">
+          <label>Awari person ID *<input name="person_id" required placeholder="Paste from Records"></label>
+          <label>Kind *<select name="kind"><option value="possible_duplicate">Possible duplicate</option><option value="roll_not_found">Not found in selected snapshot</option><option value="ward_difference">Ward difference</option><option value="other">Other</option></select></label>
+        </div><label>Reason *<input name="note" required maxlength="500"></label>
+        <button class="primary">Open review case</button><p id="reviewMessage" class="feedback" role="status"></p></form>
+        <h2>Recent cases</h2><div id="reviewRows"></div>
+      </section>
+      <section id="roll" class="tab card" hidden>
+        <h1>Dated roll snapshots</h1><p class="muted">The 2022 common roll is not yet available for this project. Private registrations can continue now. When a permitted copy is available, an administrator can upload it here as a separate dated comparison source. Awari cannot update PNGEC's roll.</p>
+        <div id="snapshotRows"></div>
+        <div data-admin hidden><h2>Stage a permitted CSV copy</h2>
+          <form id="rollForm"><div class="grid"><label>Snapshot title *<input name="title" required></label><label>Issuer *<input name="issuer" required></label>
+          <label>Publication date *<input name="publication_date" type="date" required></label><label>Source URL<input name="source_url" type="url"></label></div>
+          <label>Basis for using this copy *<input name="use_basis" required placeholder="Publication terms or written permission"></label>
+          <label>CSV file *<input name="file" type="file" accept=".csv,text/csv" required></label>
+          <p class="muted">Required headers: full_name, province, district, llg, ward. Optional: village, source_reference. Upload in batches; a staging snapshot is not used for comparison until published.</p>
+          <label class="choice"><input name="terms_reviewed" type="checkbox" required><span>I reviewed the source and its permitted use for this private comparison.</span></label>
+          <button class="primary" type="submit">Stage file</button><p id="rollMessage" class="feedback" role="status"></p>
+          </form></div>
+      </section>
+      <section id="areas" class="tab card" hidden>
+        <h1>Geographic reference</h1><p class="muted">Use verified spellings and boundaries before registering real people.</p>
+        <form id="areaForm"><div class="grid"><label>Province *<input name="province" required></label><label>District *<input name="district" required></label><label>LLG *<input name="llg" required></label><label>Ward *<input name="ward" required></label><label>Village (optional)<input name="village"></label></div>
+        <button class="primary">Add area</button><p id="areaMessage" class="feedback" role="status"></p></form><div id="areaRows"></div>
+      </section>
+      <section id="audit" class="tab card" hidden><h1>Audit history</h1><p class="muted">Recent record and review events, visible only to administrators.</p><div id="auditRows"></div></section>
+      <section id="future" class="tab card" hidden>
+        <h1>Future capture facilities</h1>
+        <div class="grid"><div class="future"><h2>One fingerprint</h2><p>Reserved for a tested Bluetooth reader and central duplicate review. No fingerprint is collected.</p></div><div class="future"><h2>Iris</h2><p>Reserved for a dedicated iris camera and SDK if later justified. No eye image is collected.</p></div></div>
+      </section>
+      <dialog id="editDialog" class="card">
+        <form id="editForm"><h2>Correct private record</h2><p class="muted">Corrections are logged. This does not update the official roll.</p>
+          <div class="grid"><label>Name *<input name="full_name" required></label><label>Phone<input name="phone"></label>
+          <label>Province *<input name="province" required></label><label>District *<input name="district" required></label>
+          <label>LLG *<input name="llg" required></label><label>Ward *<input name="ward" required></label>
+          <label>Village *<input name="village" required></label><label>Household reference<input name="household_ref"></label></div>
+          <label>Official roll assistance<select name="roll_assistance"><option value="not_checked">Not checked</option><option value="refer_official_check">Refer to PNGEC process</option><option value="person_reports_enrolled">Person reports enrolled</option></select></label>
+          <p id="editMessage" class="feedback" role="status"></p>
+          <button class="primary" type="submit">Save correction</button><button id="cancelEdit" type="button">Cancel</button>
+        </form>
+      </dialog>
+    </div>
+  </div>
+</body>
+</html>

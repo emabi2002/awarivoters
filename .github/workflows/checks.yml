@@ -1,0 +1,20 @@
+name: Awari checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm test
+      - run: node --check app/api.js
+      - run: node --check app/main.js
+      - run: node --check app/modules.js
+      - run: node --check app/drafts.js
