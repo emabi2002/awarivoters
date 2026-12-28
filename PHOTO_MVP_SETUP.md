@@ -1,6 +1,6 @@
 # Awari photo registration milestone
 
-The [photo-first application](../app/index.html) is separate from the fictional [prototype](../prototype/index.html). It uses the dedicated Awari Supabase project, named staff accounts, ward-scoped database policies and a private photo bucket. The migration was applied to the dedicated **Awari Voters Registration** project on 28 December 2026. The first administrator has been assigned in the project. There are no private records yet. Do not commit staff credentials or account identifiers here.
+The [photo-first application](app/index.html) is separate from the fictional [prototype](prototype/index.html). It uses the dedicated Awari Supabase project, named staff accounts, ward-scoped database policies and a private photo bucket. The migration was applied to the dedicated **Awari Voters Registration** project on 28 December 2026. The first administrator has been assigned in the project. There are no private records yet. Do not commit staff credentials or account identifiers here.
 
 ## Setup
 
@@ -30,12 +30,12 @@ The [photo-first application](../app/index.html) is separate from the fictional 
 - A staff member signs in with email and password. Sessions are held in memory; a refresh requires signing in again.
 - The officer enters name, geography, village and optional household/phone, records private-registry consent, and optionally records separate photo consent.
 - A photo is resized to JPEG and limited to 1 MB before upload. The person record is saved first, then the image is uploaded to a private bucket and linked. A failed photo step leaves the record and displays its Awari ID for review.
-- Recent records and exact-name lookup are subject to the officer's ward policy. Photo reads use the signed-in user's token. The desktop monitor counts only the 50 recent visible records, not all 100,000.
-- Fingerprint and iris controls remain disabled. No roll import, face matching, offline sync, bulk export or official enrolment is implemented.
+- Recent records and exact-name lookup are subject to the officer's ward policy. Photo reads use the signed-in user's token. The desktop monitor shows 50 recent visible records and separate ward totals from the database.
+- Fingerprint and iris controls remain disabled. Roll CSV staging and comparison are present, while face matching, offline sync, bulk export and official enrolment are not implemented.
 
 ## Production gaps
 
-Before a province-wide rollout, add verified geographic codes, account provisioning and revocation UI, a photo attachment retry and orphan cleanup job, correction and deletion workflow, backups and restore drills, offline encrypted capture/sync, audit review, accessible English/Tok Pisin notices, and load tests at projected volume. An administrator must not treat this milestone as ready for 100,000 real registrations.
+Before a province-wide rollout, validate geographic codes, complete account invitation and MFA, add a photo attachment retry and orphan cleanup job, deletion and retention workflow, backups and restore drills, offline encrypted capture/sync, accessible English/Tok Pisin notices, and load tests at projected volume. An administrator must not treat this milestone as ready for 100,000 real registrations.
 
 The repository is public. Never commit real people, photos, credentials, roll extracts, or project secrets.
 
