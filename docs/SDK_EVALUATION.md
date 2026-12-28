@@ -24,6 +24,16 @@ No complete, production-ready **free** one-finger phone-camera capture, quality,
 
 There is no defensible lowest total price across the one-finger candidates without written quotes and a device/registration count. Request both per-agent and per-transaction quotations, including an offline activation option, matching, support, renewal, and deployment in PNG. Compare total cost at the same projected volume and pilot on the intended phones.
 
+## Bluetooth scanner route for 100,000 registrations
+
+A physical one-finger scanner avoids the unverified phone-camera capture pipeline. Current retailer list prices (USD, excluding delivery, import charges and support) are [SecuGen Unity 20 Bluetooth at $149](https://www.bayometric.com/unity-20-bluetooth-rechargeable-portable-scanner/) and [Futronic FS28 at $309](https://store.fulcrumbiometrics.com/products/futronic-fs28-fips201-piv-bluetooth-fingerprint-reader). Ten SecuGen units would be $1,490 in hardware at the listed unit price, subject to stock and a PNG shipping quote.
+
+[SecuGen's Unity 20 Bluetooth](https://secugen.com/products/unity-20-bluetooth/) supports Android and desktop Bluetooth, and has a [free developer kit](https://secugen.com/request-free-software/). Its SDK licence permits embedding object code in an application compatible with SecuGen devices, subject to its terms; support is separately purchased. Confirm the exact Android Bluetooth model (SPP/BLE), current phone compatibility and production use directly with the manufacturer before buying. The scanner's internal capacity is **700 users**, not 100,000. Awari must store encrypted templates centrally and perform its own province-wide candidate search. SecuGen's free SecuSearch Pro is limited to 1,000 templates, while its WebAPI 1:N is a 60-day trial with a paid key thereafter. A separate matcher such as Apache-2.0 SourceAFIS is a possible development route if template/image interoperability and performance pass a representative pilot.
+
+[Futronic FS28](https://futronic-tech.com/pro-detail.php?pro_id=1534) is an Android Bluetooth alternative with free integration tools, but its internal storage is also **1,000 templates**; the stated 100,000 figure refers to matching **records/logs**, not enrolled people. A retailer lists separate Futronic SDK products at $999, so confirm exactly which licence is needed for Awari's use before purchase.
+
+For the pilot, buy at most one reader after vendor confirmation, scan a consented test set, verify export of a usable image/template, compare same-finger and different-finger samples, test offline capture and secure sync, and benchmark a server-side search at projected scale. No real fingerprint images or templates belong in this public repository.
+
 ## Recommendation
 
 Start by requesting Neurodactyl's one-finger web demonstration and Innovatrics' evaluation build. The first directly fits a one-finger capture screen; the second demonstrates local template extraction and matching. Test Fingerprint Xpress if the vendor confirms support for the team's actual Android versions. TECH5 is not required. Do not claim that any SDK is selected, free, licensed, or integrated until its terms and trial results are reviewed.
