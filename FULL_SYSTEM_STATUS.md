@@ -12,14 +12,14 @@ Updated 28 December 2026. Awari is a private election-team registry, separate fr
 | Comparison | Paginated exact name/area candidate results and ward roll counts; human review | Test spelling variants and source quality; ensure only comparable years/boundaries are presented |
 | Review and audit | Officer-created cases, admin resolution, record/photo/review/correction events | Train reviewers, add audit export and documented adjudication rules |
 | Desktop reporting | Recent visible records, ward private totals, photo totals and selected roll counts | Population source/year, reconciled status metrics and performance at 100,000 records |
-| Offline field work | Not yet implemented | Encrypted local drafts, lost-device controls, sync conflicts and interrupted-upload tests |
+| Offline field work | Encrypted IndexedDB drafts with a separate passphrase, photo payload, stable draft IDs and retryable sync pilot | Test browser/device storage, interrupted uploads, reload while offline, lost-device controls and conflict handling before field use |
 | Fingerprint and iris | Disabled future facilities | Select hardware/SDK, obtain separate consent and pilot only if needed |
 
 ## Verification so far
 
 - Five migrations applied to the dedicated Supabase project. Eight public Awari tables have RLS; a private JPEG photo bucket exists.
 - Read-only queries confirmed that count and comparison functions execute on the empty database. Anonymous table SELECT privileges are absent.
-- Four local API and CSV parser tests pass; source scripts pass syntax checks.
+- Five local API, CSV parser and draft-encryption tests pass; source scripts pass syntax checks.
 - The project security check currently reports **leaked-password protection disabled**. This Auth setting must be enabled before real field use.
 - Browser end-to-end validation is pending because the available local Chromium executable could not launch. No real staff login or cross-ward session test has been performed.
 
@@ -28,6 +28,8 @@ Updated 28 December 2026. Awari is a private election-team registry, separate fr
 1. Set up a restricted test website for the app and run the administrator login with fictional people and photo files.
 2. Create two fictional officer accounts in different wards and verify the row and photo policies, staff disabling, and audit events.
 3. Supply a real common-roll file or published link so its schema and permissions can be assessed; use fictional CSV until then.
-4. Complete offline secure capture, retention/deletion, backups, performance testing and field training before collecting real registrations.
+4. Field-test the encrypted draft pilot, including offline reload, lost device and interrupted sync; complete retention/deletion, backups, performance testing and field training before collecting real registrations.
 
 Do not put personal data, photos, roll extracts or secrets in the public GitHub repository.
+
+The encrypted draft pilot requires an initial online sign-in. Drafts stay on the current device and use a local passphrase that is not sent to Supabase. Do not rely on it as the only copy of a field record: offline reload cannot establish a new staff session, browser storage can be cleared, and lost-device recovery has not been implemented.
