@@ -6,7 +6,7 @@ Updated 28 December 2026. This is the implementation queue for the private regis
 |---|---|---|---|
 | 1 | Registration, household link, photo consent, duplicate warning, review action | Built in draft branch | Test on Android phone, tablet and desktop with fictional records |
 | 2 | Interrupted photo attachment | Retry control and stable object path built | Test upload failure and retry by original officer; verify one private object and audit event |
-| 3 | Administrator-only pilot access | Built: one active admin enforced in database and UI; staff management hidden | Test the existing admin login; configure MFA and leaked-password protection; public sign-up adds no Awari assignment |
+| 3 | Administrator-only pilot access | Built: one active admin enforced in database and UI; Supabase Auth API login verified; staff management hidden | Browser login still needed; configure MFA and leaked-password protection before real collection |
 | 4 | Later staff expansion and cross-ward tests | Deferred by owner for this phase | Add named officers only after admin pilot, then test ward isolation and revocation |
 | 5 | Restricted staging website | Deployed to Netlify with team sign-in protection | Authenticated browser/device test remains; connect Git deployment after pilot review |
 | 6 | Verified province/district/LLG/ward/village reference list | Pending authoritative pilot-area list | Field entry uses reviewed names; historic boundary/version mapping documented |
