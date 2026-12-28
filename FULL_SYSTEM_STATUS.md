@@ -4,7 +4,7 @@ Updated 28 December 2026. Awari is a private election-team registry, separate fr
 
 | Module | Implemented in draft branch | Before live field use |
 |---|---|---|
-| Staff authentication and access | Named Supabase Auth login; admin/officer assignment; officers restricted by province/district/LLG/ward; admin can assign and disable existing Auth users | Invite field officers, MFA, disable public signup, test cross-ward access with two real sessions |
+| Staff authentication and access | Existing administrator account only; app rejects non-admin assignments; database blocks officer roles and a second active staff row | Test administrator login; enable MFA and leaked-password protection; defer officer accounts and cross-ward tests |
 | Photo registration | Separate consent, phone camera/file selection, JPEG resizing, private bucket, authenticated retrieval and original-officer retry using a stable object path | Test on field devices; notice/retention approval; orphan audit/cleanup; backup and deletion |
 | People and households | Private person creation, indexed ward-scoped same-name candidate check, exact-name record lookup, household creation/link with matching reference, village and ward enforced in form and database, direct review action, admin correction and audit metadata | Verified geographic codes, broader search, merge/correction rules, data export approvals |
 | Geographic references | Admin area list/create and active flag in database | Verify PNG administrative hierarchy and village spelling; constrain entry to approved codes |
@@ -17,16 +17,16 @@ Updated 28 December 2026. Awari is a private election-team registry, separate fr
 
 ## Verification so far
 
-- Seven migrations applied to the dedicated Supabase project. Eight public Awari tables have RLS; a private JPEG photo bucket exists.
+- Eight migrations applied to the dedicated Supabase project. Eight public Awari tables have RLS; a private JPEG photo bucket exists.
 - Read-only queries confirmed that count and comparison functions execute on the empty database. Anonymous table SELECT privileges are absent. A read-only SQL simulation under the assigned administrator's authenticated role saw one staff row and evaluated admin access as true; this is not a browser login test.
 - Seven local API, duplicate lookup, CSV parser, household validation and draft-encryption tests pass; source scripts pass syntax checks. The duplicate candidate RPC executes under the administrator's authenticated role on the empty project. A rolled-back database test accepted a matching fictional household and rejected a different village with the intended trigger error; no test records remain.
 - The project security check currently reports **leaked-password protection disabled**. This Auth setting must be enabled before real field use.
-- Browser end-to-end validation is pending because the available local Chromium executable could not launch. No real staff login or cross-ward session test has been performed.
+- Browser end-to-end validation is pending because the available local Chromium executable could not launch. No real administrator browser login has been performed. Cross-ward testing is deferred until staff access is enabled.
 
 ## Next delivery gate
 
 1. Use the protected staging site at https://awari-registration-staging.netlify.app and run administrator login with fictional people and photo files. Netlify team sign-in is required; this was a manual snapshot deploy.
-2. Create two fictional officer accounts in different wards and verify the row and photo policies, staff disabling, and audit events.
+2. Test the existing administrator with fictional registration, household and photo data, including audit events. Officer accounts are deferred.
 3. Continue private registration testing without the common roll. Leave the upload facility empty until a permitted source is available.
 4. Field-test the encrypted draft pilot, including offline reload, lost device and interrupted sync; complete retention/deletion, backups, performance testing and field training before collecting real registrations.
 
