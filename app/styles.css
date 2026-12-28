@@ -2,3 +2,4 @@
 .record>div:last-child{min-width:0;overflow-wrap:anywhere}.record button{margin-left:auto;flex:none}
 dialog.card{width:min(760px,calc(100vw - 24px));max-height:90vh;overflow:auto;border:1px solid #aabfc7}
 dialog::backdrop{background:#102a44aa}
+.photo-retry{display:block;max-width:270px;margin:9px 0;color:#075c70}.photo-retry input{font-weight:400}
