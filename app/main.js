@@ -266,6 +266,7 @@ $('personForm').addEventListener('submit', async event => {
     }
     clearPreview();
     form.reset();
+    $('photoInput').disabled = true;
     applyScope();
     await refreshRecords();
     await modules?.counts();
@@ -303,6 +304,7 @@ $('saveDraft').addEventListener('click', async () => {
     if (!vault) throw new Error('Unlock local drafts first.');
     if (!form.reportValidity()) return;
     const file = $('photoInput').files[0];
+    if (file && !$('photoConsent').checked) throw new Error('Ask for separate photo permission first.');
     const photo = file ? await preparePhoto(file) : null;
     const id = crypto.randomUUID();
     await vault.save({
@@ -311,7 +313,7 @@ $('saveDraft').addEventListener('click', async () => {
       photoBase64: photo ? await blobBase64(photo) : null,
       photoObjectId: photo ? crypto.randomUUID() : null
     });
-    clearPreview(); form.reset(); applyScope();
+    clearPreview(); form.reset(); $('photoInput').disabled = true; applyScope();
     await renderDrafts();
     message('saveMessage', `Encrypted draft ${id} saved on this device. It is not yet on the server.`);
   } catch (error) { message('saveMessage', error.message, true); }
