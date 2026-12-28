@@ -6,12 +6,13 @@
 
 | Candidate | Evidence for one-finger use | Access and constraint |
 |---|---|---|
-| [TECH5 T5-AirSnap Finger](https://tech5.ai/t5-airsnap/) | Vendor lists a **single-finger** mode, mobile and browser SDK availability, operator-assisted capture, quality and liveness feedback. SevisPNG names TECH5 as a technical service provider, but does not publicly confirm which SDK build SevisWallet uses. | Request SDK documentation, evaluation build and private-use licence terms from TECH5. Public site does not publish a price or offer a self-serve production SDK. Confirm whether matching requires a separate component. |
-| [Innovatrics IDV Toolkit + Enrollment SDK](https://developers.innovatrics.com/docs/embedded-biometrics/demos/contactless-fingerprints-demo/) | Its contactless demo performs on-device template extraction and matching. Partial capture can succeed with **one finger**. | Early-access demo and evaluation licence are available on request through sales; Android 12+ or iOS 17+ physical device. Confirm whether its capture UI can guide exactly one finger rather than a partial four-finger slap. |
+| [Neurodactyl Mobile SDK](https://www.neurodactyl.com/mobileapp) | Explicit **1, 2 or 4 finger** modes, Android/iOS/web, quality check and standard-scan output. | Request its web demo and licence. Template extraction and matching on the device are optional by request, so confirm their scope and price. |
+| [Innovatrics IDV Toolkit + Enrollment SDK](https://developers.innovatrics.com/docs/embedded-biometrics/demos/contactless-fingerprints-demo/) | Its contactless demo performs on-device template extraction and matching. Partial capture can succeed with **one finger**; the minimum can be configured from 1 to 4. | Early-access demo and evaluation licence are available on request through sales; Android 12+ or iOS 17+ physical device. Confirm whether the production SDK supports a one-finger guided view rather than a four-finger hand placeholder. |
+| [Mobile-Technologies Fingerprint Xpress](https://mobile-technologies.com/products/isl-sdk-and-web-api/fingerprint-xpress/) | Explicit one-finger phone-camera capture, quality/liveness checks and an Android demo app. SDK supports Kotlin and React Native, among others. | Request SDK evaluation and quote. Public FAQ lists Android support only through Android 13, so test current field phones and get written confirmation for newer versions. Published pricing is by agent or transaction; no rates are shown. |
 
 ## Recommendation
 
-Start with a TECH5 evaluation request because the vendor explicitly documents a single-finger mode and is named as a technical service provider in SevisPNG's privacy policy. Request an Innovatrics evaluation in parallel as a comparison, especially if offline on-device matching is essential. Do not claim that either SDK is selected, free, licensed, or integrated until its terms and trial results are reviewed.
+Start by requesting Neurodactyl's one-finger web demonstration and Innovatrics' evaluation build. The first directly fits a one-finger capture screen; the second demonstrates local template extraction and matching. Test Fingerprint Xpress if the vendor confirms support for the team's actual Android versions. TECH5 is not required. Do not claim that any SDK is selected, free, licensed, or integrated until its terms and trial results are reviewed.
 
 ## Evaluation questions for each vendor
 
@@ -30,7 +31,7 @@ The existing [camera step](../prototype/index.html) opens the phone camera and p
 
 ## Sources
 
-- [TECH5 T5-AirSnap capabilities](https://tech5.ai/t5-airsnap/)
+- [Neurodactyl Mobile SDK one-finger mode](https://www.neurodactyl.com/mobileapp)
 - [Innovatrics contactless demo and evaluation access](https://developers.innovatrics.com/docs/embedded-biometrics/demos/contactless-fingerprints-demo/)
-- [SevisPNG privacy policy naming TECH5 as technical service provider](https://www.sevis.gov.pg/legal/sevispass/privacy)
+- [Fingerprint Xpress one-finger SDK and device requirements](https://mobile-technologies.com/products/isl-sdk-and-web-api/fingerprint-xpress/)
 - [NIST contactless fingerprint guidance](https://www.nist.gov/publications/contactless-fingerprint-capture-and-data-interchange-best-practice-recommendation-0)
