@@ -114,7 +114,9 @@ export class AwariApi {
 
   async photo(path) {
     const encoded = path.split('/').map(encodeURIComponent).join('/');
-    const response = await this.request(`/storage/v1/object/authenticated/awari-photos/${encoded}`);
+    const response = await this.request(`/storage/v1/object/authenticated/awari-photos/${encoded}`, {
+      cache: 'no-store'
+    });
     return response.blob();
   }
 }
