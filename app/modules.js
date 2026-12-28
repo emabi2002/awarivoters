@@ -89,17 +89,22 @@ export function createModules(api, staff) {
   scopeForm($('householdForm'));
   document.querySelectorAll('[data-admin]').forEach(node => { node.hidden = !admin; });
 
-  async function households() {
-    const rows = await get('awari_households', {select:'id,household_ref,province,district,llg,ward,village,created_at',order:'created_at.desc',limit:'100'});
+  async function households(reference = '') {
+    const params = {select:'id,household_ref,province,district,llg,ward,village,created_at',order:'created_at.desc',limit:'100'};
+    if (reference) params.household_ref = `eq.${reference}`;
+    const rows = await get('awari_households', params);
     const container = $('householdRows'); container.replaceChildren();
     const picker = $('householdSelect'); picker.replaceChildren(new Option('None selected',''));
     for (const row of rows) {
-      const label = `${row.household_ref} • ${row.village}, ${row.ward}, ${row.llg}`;
+      const label = `${row.household_ref} • ${row.village}, ${row.ward}, ${row.llg}, ${row.district}`;
       const card = text('div', label); card.className = 'record'; container.append(card);
       picker.add(new Option(label,row.id));
     }
     if (!rows.length) container.textContent = 'No households recorded.';
   }
+  $('householdLookupButton').addEventListener('click',()=>{
+    households($('householdLookup').value.trim()).catch(error=>msg('saveMessage',error.message));
+  },{signal});
   $('householdForm').addEventListener('submit', async event => {
     event.preventDefault(); const form = event.currentTarget;
     try {
@@ -130,6 +135,7 @@ export function createModules(api, staff) {
     const rows = await get('awari_roll_snapshots',{select:'id,title,issuer,publication_date,state,expected_rows,source_sha256',order:'created_at.desc',limit:'50'});
     const container = $('snapshotRows'); container.replaceChildren();
     const picker = $('compareSnapshot'); picker.replaceChildren();
+    $('snapshotCount').textContent = rows.filter(row=>row.state==='ready').length;
     for (const row of rows) {
       const card = document.createElement('div'); card.className='record';
       card.append(text('div',`${row.title} • ${row.issuer} • ${row.publication_date} • ${row.state} • expected rows: ${row.expected_rows}`));
@@ -207,7 +213,9 @@ export function createModules(api, staff) {
     next.addEventListener('click',()=>{state.offset+=100;comparison();},{signal});
     container.append(previous,next);
     const rollCounts=await rpc('awari_roll_area_counts',{selected_snapshot:state.snapshotId});
-    container.append(text('p',`Visible roll rows across ${rollCounts.length} ward areas. Counts are not voter forecasts.`));
+    container.append(text('h2','Published snapshot counts by visible ward'));
+    for(const row of rollCounts)container.append(text('p',`${row.province} / ${row.district} / ${row.llg} / ${row.ward}: ${row.roll_count} roll rows`));
+    container.append(text('p','Counts from different dates and boundaries may not be directly comparable. These are not vote forecasts.'));
   }
 
   async function reviews() {
@@ -294,6 +302,11 @@ export function createModules(api, staff) {
     staffRows().catch(error=>msg('staffMessage',error.message));
     audit().catch(error=>{$('auditRows').textContent=error.message;});
   }
-  const load=()=>Promise.allSettled([households(),counts(),snapshots(),reviews()]);
+  const load=async()=>{
+    const results=await Promise.allSettled([households(),counts(),snapshots(),reviews()]);
+    const failures=results.filter(result=>result.status==='rejected');
+    if(failures.length) $('staffLabel').textContent +=
+      ` • ${failures.length} module(s) could not load: ${failures[0].reason.message}`;
+  };
   return {load,households,counts,snapshots,reviews,dispose:()=>controller.abort()};
 }
