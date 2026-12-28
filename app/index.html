@@ -28,7 +28,7 @@
     </section>
 
     <div id="workspace" hidden>
-      <nav class="tabs" aria-label="Workspace"><button data-tab="register" class="active">Register</button><button data-tab="drafts">Offline drafts</button><button data-tab="records">Records</button><button data-tab="households">Households</button><button data-tab="monitor">Desktop monitor</button><button data-tab="reviews">Review cases</button><button data-tab="roll">Roll snapshots</button><button data-tab="areas" data-admin hidden>Areas</button><button data-tab="staff" data-admin hidden>Staff</button><button data-tab="audit" data-admin hidden>Audit</button><button data-tab="future">Future biometrics</button></nav>
+      <nav class="tabs" aria-label="Workspace"><button data-tab="register" class="active">Register</button><button data-tab="drafts">Offline drafts</button><button data-tab="records">Records</button><button data-tab="households">Households</button><button data-tab="monitor">Desktop monitor</button><button data-tab="reviews">Review cases</button><button data-tab="roll">Common roll (later)</button><button data-tab="areas" data-admin hidden>Areas</button><button data-tab="staff" data-admin hidden>Staff</button><button data-tab="audit" data-admin hidden>Audit</button><button data-tab="future">Future biometrics</button></nav>
       <p id="staffLabel" class="muted"></p>
       <section id="register" class="tab card">
         <h1>New private registration</h1>
@@ -85,7 +85,7 @@
         <div class="metrics"><div><strong id="recentCount">0</strong><span>Recent visible records</span></div><div><strong id="photoCount">0</strong><span>Recent records with photos</span></div><div><strong id="snapshotCount">0</strong><span>Published snapshots</span></div></div>
         <p class="muted">The first two figures describe the 50 most recent records visible to this account. The ward totals below count all visible private records. Roll snapshots remain separate.</p>
         <h2>Private registrations by ward</h2><div id="areaCounts"></div>
-        <h2>Compare a published snapshot</h2><label>Snapshot<select id="compareSnapshot"></select></label>
+        <h2>Compare a published snapshot when available</h2><label>Snapshot<select id="compareSnapshot"></select></label>
         <button id="compareButton" type="button">Compare recent page</button><div id="comparisonRows"></div>
         <p class="muted">Possible matches use exact name and geographic fields. Missing in this snapshot does not prove a person is absent from the official roll. All cases require human review.</p>
       </section>
@@ -109,7 +109,7 @@
         <h2>Recent cases</h2><div id="reviewRows"></div>
       </section>
       <section id="roll" class="tab card" hidden>
-        <h1>Dated roll snapshots</h1><p class="muted">Awari cannot update PNGEC's common roll. Each imported file is retained as a separate dated comparison source.</p>
+        <h1>Dated roll snapshots</h1><p class="muted">The 2022 common roll is not yet available for this project. Private registrations can continue now. When a permitted copy is available, an administrator can upload it here as a separate dated comparison source. Awari cannot update PNGEC's roll.</p>
         <div id="snapshotRows"></div>
         <div data-admin hidden><h2>Stage a permitted CSV copy</h2>
           <form id="rollForm"><div class="grid"><label>Snapshot title *<input name="title" required></label><label>Issuer *<input name="issuer" required></label>
