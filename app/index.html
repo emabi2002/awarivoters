@@ -28,7 +28,7 @@
     </section>
 
     <div id="workspace" hidden>
-      <nav class="tabs" aria-label="Workspace"><button data-tab="register" class="active">Register</button><button data-tab="records">Records</button><button data-tab="households">Households</button><button data-tab="monitor">Desktop monitor</button><button data-tab="reviews">Review cases</button><button data-tab="roll">Roll snapshots</button><button data-tab="areas" data-admin hidden>Areas</button><button data-tab="staff" data-admin hidden>Staff</button><button data-tab="audit" data-admin hidden>Audit</button><button data-tab="future">Future biometrics</button></nav>
+      <nav class="tabs" aria-label="Workspace"><button data-tab="register" class="active">Register</button><button data-tab="drafts">Offline drafts</button><button data-tab="records">Records</button><button data-tab="households">Households</button><button data-tab="monitor">Desktop monitor</button><button data-tab="reviews">Review cases</button><button data-tab="roll">Roll snapshots</button><button data-tab="areas" data-admin hidden>Areas</button><button data-tab="staff" data-admin hidden>Staff</button><button data-tab="audit" data-admin hidden>Audit</button><button data-tab="future">Future biometrics</button></nav>
       <p id="staffLabel" class="muted"></p>
       <section id="register" class="tab card">
         <h1>New private registration</h1>
@@ -61,8 +61,17 @@
           <div id="photoBox" class="photo-box" hidden><img id="photoPreview" alt="Selected registration photo"><button id="removePhoto" type="button" class="quiet">Remove photo</button></div>
           <p class="muted">The selected image is resized before upload. No face recognition is used.</p>
           <button id="savePerson" class="primary" type="submit">Save private record</button>
+          <button id="saveDraft" type="button">Save encrypted offline draft</button>
           <p id="saveMessage" class="feedback" role="status"></p>
         </form>
+      </section>
+      <section id="drafts" class="tab card" hidden>
+        <h1>Encrypted offline drafts</h1>
+        <p class="muted">Unlock local drafts with a separate passphrase of at least 12 characters. The passphrase is never sent to Awari. If it is forgotten, those drafts cannot be recovered. Keep this page open to register while offline; sign in again when online to sync.</p>
+        <label>Local draft passphrase<input id="draftPassphrase" type="password" autocomplete="off"></label>
+        <button id="unlockDrafts" type="button">Unlock on this device</button>
+        <button id="syncDrafts" type="button" disabled>Sync drafts when online</button>
+        <p id="draftMessage" class="feedback" role="status"></p><div id="draftRows"></div>
       </section>
       <section id="records" class="tab card" hidden>
         <h1>Recent private records</h1>
