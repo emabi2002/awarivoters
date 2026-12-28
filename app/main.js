@@ -258,16 +258,14 @@ $('personForm').addEventListener('submit', async event => {
     const file = $('photoInput').files[0];
     if (file && !$('photoConsent').checked) throw new Error('Ask for separate photo permission first.');
     const photo = file ? await preparePhoto(file) : null;
-    const name = field(form, 'full_name');
-    const ward = field(form, 'ward');
-    const existing = await api.people(name);
-    if (existing.some(person => person.ward.toLowerCase() === ward.toLowerCase())) {
-      if (!window.confirm('A record with this exact name and ward exists. Review before saving another. Continue?')) {
+    const person = collectPerson(form, photo);
+    const existing = await api.duplicateCandidates(person);
+    if (existing.length) {
+      if (!window.confirm(`${existing.length}${existing.length === 20 ? '+' : ''} possible same-name record(s) in this ward. Review Records before saving another. Continue?`)) {
         message('saveMessage', 'Possible duplicate. Open Records to review.');
         return;
       }
     }
-    const person = collectPerson(form, photo);
     const id = await api.createPerson(person);
     let photoFailure = '';
     if (photo) {
@@ -339,6 +337,11 @@ $('syncDrafts').addEventListener('click', async () => {
       if (draft.userId !== api.session.user.id) throw new Error('Sign in as the original officer.');
       let existing = await api.person(draft.id);
       if (!existing) {
+        const candidates = await api.duplicateCandidates(draft.person);
+        if (candidates.length && !window.confirm(`Draft ${draft.person.full_name} may duplicate a record in this ward. Continue syncing? Cancel keeps the draft for review.`)) {
+          message('draftMessage', `Draft ${draft.id} remains on this device for duplicate review.`);
+          continue;
+        }
         await api.createPerson(draft.person);
         existing = await api.person(draft.id);
         if (!existing) throw new Error(`Cannot verify saved record ${draft.id}; try again later.`);
