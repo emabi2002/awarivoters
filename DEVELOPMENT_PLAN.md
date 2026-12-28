@@ -9,7 +9,7 @@
 - A separate, read-only store for dated copies of the published PNGEC common roll, if and when a permitted copy is obtained.
 - A human-review queue for possible record matches, duplicate entries and ward discrepancies.
 - Aggregate reporting with explicit source, year, coverage and boundary definitions.
-- A separately protected photo and fingerprint capture workflow, with scanner integration after hardware selection and an approved collection notice.
+- A separately protected photo and one-fingerprint phone-camera capture workflow, with a licensed contactless SDK and an approved collection notice.
 - No political preference, candidate affinity or tribe-based voter scoring. No actual voter data, photographs, fingerprint samples or roll files in this public GitHub repository.
 
 ## Delivery steps
@@ -20,7 +20,7 @@ Each step ends with an observable review or acceptance check. Fingerprint integr
 |---|---|---|
 | 1 | Confirm pilot area and operating policy | Emmanuel Mabi is owner/developer and lead administrator. Record the operating legal entity, data steward, pilot wards and user groups; approve a plain-language notice, consent purposes and retention period. No live registration until these are signed off. |
 | 2 | Confirm source and permission for the common roll | Record the issuer, format, publication date, allowed use and handling terms for each roll snapshot. Public inspection and permission for an electronic bulk copy are checked separately. |
-| 3 | Specify required biometric capture | Photo and ten-fingerprint phone-camera contactless capture are requested features, following the published SevisWallet capture concept without copying its code or data. Select a licensed SDK and test real phone camera quality and match/error rates. Record consent wording, failure alternatives, security and retention. Do not collect live biometric samples until these controls pass acceptance tests. |
+| 3 | Specify required biometric capture | Photo and **one** phone-camera contactless fingerprint are requested features. Default to the right index finger; use a different documented finger if it cannot be captured. Select a licensed SDK and test single-finger match/error rates on real phones. Record consent wording, failure alternatives, security and retention. Do not collect live biometric samples until these controls pass acceptance tests. |
 | 4 | Confirm platforms and hosting | Select Android first or cross-platform mobile, desktop browser, database and hosting region; define offline duration, device inventory and expected volume. |
 | 5 | Write detailed requirements | Map every screen and permission, draft English and Tok Pisin labels, define field rules and statuses, sample reports, error cases and the precise meaning of “registered” in Awari. |
 | 6 | Establish development workflow | Keep source code and fictional fixtures in this repository; use a protected main branch, review branches, dependency checks, deployment environments and a secret scanner. Add a policy that excludes real voter data and roll files from Git. |
@@ -29,7 +29,7 @@ Each step ends with an observable review or acceptance check. Fingerprint integr
 | 9 | Build geographic administration | Import a verified province/district/LLG/ward list, maintain village names and spelling aliases, and version boundaries so that historic roll totals are compared fairly. |
 | 10 | Build desktop private registration | Create, search, edit and correct private entries; household/village/ward links; notice and consent record; required fields; duplicate warning; history of changes. A receipt clearly says private record only. |
 | 11 | Build field registration and photo capture | Responsive phone/tablet workflow with large touch controls, assigned ward, consent, household entry, camera photo preview and review screen. Encrypted upload, retention and role restrictions precede live capture. Use the supplied transparent portrait asset for branding without obscuring the registration notice. |
-| 11A | Integrate phone-camera fingerprint capture | Implement a ten-finger guided flow using a licensed contactless SDK with live camera framing, focus/lighting checks, per-finger quality results, retry and manual exception. Test image/template quality, failure handling, encrypted transport and approved private storage/matching on representative phones. A phone's built-in unlock sensor is not the capture source. |
+| 11A | Integrate phone-camera fingerprint capture | Implement a **single-finger** guided flow using a licensed contactless SDK with live camera framing, focus/lighting checks, finger-position label, quality result, retry and manual exception. Capture one usable fingerprint total per person. Test image/template quality, single-finger false matches and missed matches, encrypted transport and approved private storage on representative phones. A phone's built-in unlock sensor is not the capture source. |
 | 12 | Add offline work and sync | Encrypt local drafts, queue changes, use idempotent uploads and version checks, resolve conflicting edits with a reviewer, and revoke a lost device. Test several days without coverage and an interrupted upload. |
 | 13 | Build internal quality review | Flag likely duplicate private entries by name, location and other appropriate non-biometric attributes. Human reviewers resolve, reject or defer possible duplicates with reasons; no automatic merge. |
 | 14 | Build controlled roll import | Provide a staging preview, schema mapping, validation, source metadata, file checksum and immutable snapshot. Load permitted data into a separate read-only dataset. Reject malformed files and prevent duplicate import of the same snapshot. |
@@ -62,7 +62,7 @@ The existing HTML prototype demonstrates fictional desktop and mobile screens. T
 2. Android only initially, or Android plus iOS?
 3. Which provinces and wards will be in the pilot, and who provides the verified reference list?
 4. Which common-roll file or publication format will be available, and what are its use terms?
-5. Which phone models and licensed contactless fingerprint SDK will be evaluated, what match/error thresholds apply, and what happens if a person cannot produce ten usable prints?
+5. Which phone models and licensed contactless fingerprint SDK will be evaluated, what single-finger match/error thresholds apply, and what happens if the chosen finger cannot be captured?
 
 ## Source references
 
