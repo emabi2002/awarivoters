@@ -4,7 +4,11 @@ A **private field registry prototype** for phone, tablet, and desktop review. It
 
 See [the full development plan](DEVELOPMENT_PLAN.md) for the complete delivery sequence, acceptance checks and outstanding decisions. The supplied portrait has been prepared as a transparent web asset at [assets/awari-portrait-transparent.png](assets/awari-portrait-transparent.png).
 
-## Try the prototype
+## Photo-first application
+
+A separate [photo registration application](app/index.html) now has staff sign-in, private person records, ward-scoped access policies, consented photo capture and private storage calls. Apply the [setup guide](PHOTO_MVP_SETUP.md) and [database migration](supabase/migrations/20261228_photo_registry.sql) to a **dedicated Awari project** before connecting it. No project credentials or real records are in this repository. Run the API tests with `npm test` (Node 20+). This is a development milestone and has not yet been connected to a live database or field tested.
+
+## Try the fictional prototype
 
 Serve [prototype/index.html](prototype/index.html) on localhost or HTTPS, then open it in a browser. It uses fictional examples and keeps entries in this browser tab only. With separate consent, an officer can choose or take a registration photo and see it on the local record list. Resetting or refreshing clears the record and photo. There is no backend, account system, persistent storage, offline sync, live roll feed, file import, face recognition, fingerprint capture, or iris capture. Fingerprint and iris appear as disabled future facilities.
 
@@ -20,7 +24,7 @@ An actual import must retain the issuing body, publication date, area, source fi
 
 ## Biometric boundary
 
-The demonstration previews a consented photo in the browser tab. It does not identify people from faces or collect fingerprints or iris images. A device's fingerprint unlock can authenticate a staff member, but does not enrol a person's fingerprint. Any live collection needs a documented lawful purpose, informed consent, suitable scanner hardware, security and retention controls, and an approved use independent of this demonstration.
+The fictional demonstration previews a consented photo in the browser tab. The separate application can upload a photo only after staff sign-in and database setup. It does not identify people from faces or collect fingerprints or iris images. A device's fingerprint unlock can authenticate a staff member, but does not enrol a person's fingerprint. Any live collection needs a documented lawful purpose, informed consent, suitable scanner hardware, security and retention controls, and an approved use independent of this demonstration.
 
 ## Public repository
 
@@ -31,7 +35,7 @@ The demonstration previews a consented photo in the browser tab. It does not ide
 - Agree on a data controller, privacy notice, consent and retention rules.
 - Establish verified province, district, LLG, ward, and village reference data.
 - Build separate private registry and official snapshot tables with restricted access.
-- Add named staff accounts, area-based permissions, encrypted mobile storage, server-side validation, audit logging, backup, and conflict-aware sync.
+- Test named staff accounts and area policies in a dedicated development project; complete encrypted offline storage, backup, corrections and conflict-aware sync before a field rollout.
 - Obtain and document the terms for each common-roll copy before implementing a bulk import.
 - Test matching quality and a human review process with fictional data first.
 - Integrate a one-finger Bluetooth reader only after device and licence testing. Reserve iris integration for a later decision with appropriate camera hardware and SDK.
