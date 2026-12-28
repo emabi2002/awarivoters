@@ -55,7 +55,10 @@ create table if not exists public.awari_audit (
   occurred_at timestamptz not null default now()
 );
 
-create or replace function public.awari_record_audit()
+create schema if not exists awari_private;
+revoke all on schema awari_private from public, anon, authenticated;
+
+create or replace function awari_private.record_audit()
 returns trigger language plpgsql security definer set search_path = ''
 as $$
 begin
@@ -68,11 +71,12 @@ begin
   end if;
   return new;
 end;
-$$;
+$;
+revoke all on function awari_private.record_audit() from public, anon, authenticated;
 drop trigger if exists awari_people_audit on public.awari_people;
 create trigger awari_people_audit
 after insert or update of photo_path on public.awari_people
-for each row execute function public.awari_record_audit();
+for each row execute function awari_private.record_audit();
 
 alter table public.awari_staff enable row level security;
 alter table public.awari_people enable row level security;
