@@ -49,11 +49,16 @@ export function parseRollCsv(source) {
   });
 }
 
+export function householdMatches(person, household) {
+  return !!household && ['household_ref','province','district','llg','ward','village']
+    .every(key => person[key] === household[key]);
+}
+
 export function createModules(api, staff) {
   const controller = new AbortController();
   const signal = controller.signal;
   const admin = staff.role === 'admin';
-  const state = { snapshotId: '', offset: 0 };
+  const state = { snapshotId: '', offset: 0, householdById: new Map() };
   const msg = (id, value) => { $(id).textContent = value; };
   const get = async (table, params = {}) => {
     const response = await api.request(`/rest/v1/${table}?${query(params)}`);
@@ -94,6 +99,7 @@ export function createModules(api, staff) {
     const params = {select:'id,household_ref,province,district,llg,ward,village,created_at',order:'created_at.desc',limit:'100'};
     if (reference) params.household_ref = `eq.${reference}`;
     const rows = await get('awari_households', params);
+    state.householdById = new Map(rows.map(row => [row.id, row]));
     const container = $('householdRows'); container.replaceChildren();
     const picker = $('householdSelect'); picker.replaceChildren(new Option('None selected',''));
     for (const row of rows) {
@@ -102,6 +108,24 @@ export function createModules(api, staff) {
       picker.add(new Option(label,row.id));
     }
     if (!rows.length) container.textContent = 'No households recorded.';
+  }
+  $('householdSelect').addEventListener('change', event => {
+    const household = state.householdById.get(event.target.value);
+    if (!household) return;
+    const form = $('personForm');
+    for (const key of ['household_ref','province','district','llg','ward','village']) {
+      form.elements.namedItem(key).value = household[key];
+    }
+  }, {signal});
+  function validateHousehold(form) {
+    const id = field(form,'household_id');
+    if (!id) return;
+    const household = state.householdById.get(id);
+    const person = Object.fromEntries(['household_ref','province','district','llg','ward','village']
+      .map(key => [key,field(form,key)]));
+    if (!householdMatches(person,household)) {
+      throw new Error('The selected household does not match the reference and location. Choose the household again or clear the selection.');
+    }
   }
   $('householdLookupButton').addEventListener('click',()=>{
     households($('householdLookup').value.trim()).catch(error=>msg('saveMessage',error.message));
@@ -309,5 +333,5 @@ export function createModules(api, staff) {
     if(failures.length) $('staffLabel').textContent +=
       ` • ${failures.length} module(s) could not load: ${failures[0].reason.message}`;
   };
-  return {load,households,counts,snapshots,reviews,dispose:()=>controller.abort()};
+  return {load,households,counts,snapshots,reviews,validateHousehold,dispose:()=>controller.abort()};
 }
