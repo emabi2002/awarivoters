@@ -1,11 +1,14 @@
 import { config } from './config.js';
 import { AwariApi, preparePhoto } from './api.js';
+import { createModules } from './modules.js';
 
 const $ = id => document.getElementById(id);
 let api;
 let staff;
+let modules;
 let currentPhotoUrl;
 let recordPhotoUrls = [];
+let editingId = null;
 
 function message(id, value, error = false) {
   $(id).textContent = value;
@@ -72,6 +75,21 @@ async function refreshRecords(name = '') {
     const roll = document.createElement('small');
     roll.textContent = `Official roll assistance: ${row.roll_assistance.replaceAll('_', ' ')}`;
     detail.append(title, area, ref, roll);
+    if (staff?.role === 'admin') {
+      const edit = document.createElement('button');
+      edit.type = 'button';
+      edit.textContent = 'Correct record';
+      edit.addEventListener('click', () => {
+        editingId = row.id;
+        const form = $('editForm');
+        for (const name of ['full_name','phone','province','district','llg','ward','village','household_ref','roll_assistance']) {
+          form.elements.namedItem(name).value = row[name] || '';
+        }
+        message('editMessage', '');
+        $('editDialog').showModal();
+      });
+      detail.append(edit);
+    }
     card.append(picture, detail);
     container.append(card);
     if (row.photo_path) {
@@ -102,11 +120,13 @@ $('loginForm').addEventListener('submit', async event => {
     form.reset();
     staff = await api.staff();
     if (!staff?.active) throw new Error('This account has no active Awari assignment.');
+    modules = createModules(api, staff);
     applyScope();
     $('loginPanel').hidden = true;
     $('workspace').hidden = false;
     $('signOut').hidden = false;
     await refreshRecords();
+    await modules.load();
   } catch (error) {
     message('loginMessage', error.message, true);
     await api.signOut().catch(() => {});
@@ -114,12 +134,17 @@ $('loginForm').addEventListener('submit', async event => {
     $('loginPanel').hidden = false;
     $('signOut').hidden = true;
     clearRecordPhotos();
+    modules?.dispose();
+    modules = null;
   } finally { button.disabled = false; }
 });
 
 $('signOut').addEventListener('click', async () => {
+  if ($('editDialog').open) $('editDialog').close();
   clearPreview();
   clearRecordPhotos();
+  modules?.dispose();
+  modules = null;
   $('recordRows').replaceChildren();
   $('personForm').reset();
   $('workspace').hidden = true;
@@ -186,6 +211,7 @@ $('personForm').addEventListener('submit', async event => {
       ward,
       village: field(form, 'village'),
       household_ref: field(form, 'household_ref') || null,
+      household_id: field(form, 'household_id') || null,
       roll_assistance: field(form, 'roll_assistance'),
       consent_private_at: now,
       consent_photo_at: photo ? now : null,
@@ -201,6 +227,7 @@ $('personForm').addEventListener('submit', async event => {
     form.reset();
     applyScope();
     await refreshRecords();
+    await modules?.counts();
     showTab('records');
     message('recordMessage', photoFailure
       ? `Record ${id} saved, but the photo needs review: ${photoFailure}`
@@ -218,3 +245,25 @@ $('recentButton').addEventListener('click', () => {
   refreshRecords().catch(error => { $('recordRows').textContent = error.message; });
 });
 window.addEventListener('pagehide', () => { clearPreview(); clearRecordPhotos(); });
+$('cancelEdit').addEventListener('click', () => $('editDialog').close());
+$('editForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!editingId || staff?.role !== 'admin') return;
+  const form = event.currentTarget;
+  const changes = {};
+  for (const name of ['full_name','province','district','llg','ward','village','roll_assistance']) changes[name] = field(form,name);
+  for (const name of ['phone','household_ref']) changes[name] = field(form,name) || null;
+  try {
+    const params = new URLSearchParams({id:`eq.${editingId}`,select:'id'});
+    const response = await api.request(`/rest/v1/awari_people?${params}`, {
+      method:'PATCH', headers:{'Content-Type':'application/json',Prefer:'return=representation'},
+      body:JSON.stringify(changes)
+    });
+    if (!(await response.json()).length) throw new Error('Correction was not applied.');
+    $('editDialog').close();
+    editingId = null;
+    await refreshRecords();
+    await modules?.counts();
+    message('recordMessage','Correction saved and audited.');
+  } catch (error) { message('editMessage',error.message,true); }
+});
