@@ -28,7 +28,7 @@
     </section>
 
     <div id="workspace" hidden>
-      <nav class="tabs" aria-label="Workspace"><button data-tab="register" class="active">Register</button><button data-tab="records">Records</button><button data-tab="monitor">Desktop monitor</button><button data-tab="future">Future biometrics</button></nav>
+      <nav class="tabs" aria-label="Workspace"><button data-tab="register" class="active">Register</button><button data-tab="records">Records</button><button data-tab="households">Households</button><button data-tab="monitor">Desktop monitor</button><button data-tab="reviews">Review cases</button><button data-tab="roll">Roll snapshots</button><button data-tab="areas" data-admin hidden>Areas</button><button data-tab="staff" data-admin hidden>Staff</button><button data-tab="audit" data-admin hidden>Audit</button><button data-tab="future">Future biometrics</button></nav>
       <p id="staffLabel" class="muted"></p>
       <section id="register" class="tab card">
         <h1>New private registration</h1>
@@ -44,6 +44,7 @@
             <label>Village or settlement *<input name="village" required maxlength="120"></label>
             <label>Household reference (optional)<input name="household_ref" maxlength="80"></label>
           </div>
+          <label>Existing household (optional)<select id="householdSelect" name="household_id"><option value="">None selected</option></select></label>
           <label>Official roll assistance
             <select name="roll_assistance">
               <option value="not_checked">Not checked</option>
@@ -72,12 +73,71 @@
       <section id="monitor" class="tab card" hidden>
         <h1>Desktop monitor</h1>
         <div class="metrics"><div><strong id="recentCount">0</strong><span>Recent visible records</span></div><div><strong id="photoCount">0</strong><span>Recent records with photos</span></div><div><strong>—</strong><span>Official roll snapshot</span></div></div>
-        <p class="muted">The first two figures describe the 50 most recent records visible to this account, not the province total. No common-roll data has been imported.</p>
+        <p class="muted">The first two figures describe the 50 most recent records visible to this account. The ward totals below count all visible private records. Roll snapshots remain separate.</p>
+        <h2>Private registrations by ward</h2><div id="areaCounts"></div>
+        <h2>Compare a published snapshot</h2><label>Snapshot<select id="compareSnapshot"></select></label>
+        <button id="compareButton" type="button">Compare recent page</button><div id="comparisonRows"></div>
+        <p class="muted">Possible matches use exact name and geographic fields. Missing in this snapshot does not prove a person is absent from the official roll. All cases require human review.</p>
       </section>
+      <section id="households" class="tab card" hidden>
+        <h1>Households</h1><p class="muted">Households group private records by location. They do not establish voting eligibility or preference.</p>
+        <form id="householdForm"><div class="grid">
+          <label>Household reference *<input name="household_ref" required maxlength="80"></label>
+          <label>Village *<input name="village" required maxlength="120"></label>
+          <label>Province *<input name="province" required></label><label>District *<input name="district" required></label>
+          <label>LLG *<input name="llg" required></label><label>Ward *<input name="ward" required></label>
+        </div><button class="primary">Create household</button><p id="householdMessage" class="feedback" role="status"></p></form>
+        <div id="householdRows" class="record-list"></div>
+      </section>
+      <section id="reviews" class="tab card" hidden>
+        <h1>Data review</h1><p class="muted">A possible duplicate or roll difference is a question for a reviewer, never an automatic deletion.</p>
+        <form id="reviewForm"><div class="grid">
+          <label>Awari person ID *<input name="person_id" required placeholder="Paste from Records"></label>
+          <label>Kind *<select name="kind"><option value="possible_duplicate">Possible duplicate</option><option value="roll_not_found">Not found in selected snapshot</option><option value="ward_difference">Ward difference</option><option value="other">Other</option></select></label>
+        </div><label>Reason *<input name="note" required maxlength="500"></label>
+        <button class="primary">Open review case</button><p id="reviewMessage" class="feedback" role="status"></p></form>
+        <h2>Recent cases</h2><div id="reviewRows"></div>
+      </section>
+      <section id="roll" class="tab card" hidden>
+        <h1>Dated roll snapshots</h1><p class="muted">Awari cannot update PNGEC's common roll. Each imported file is retained as a separate dated comparison source.</p>
+        <div id="snapshotRows"></div>
+        <div data-admin hidden><h2>Stage a permitted CSV copy</h2>
+          <form id="rollForm"><div class="grid"><label>Snapshot title *<input name="title" required></label><label>Issuer *<input name="issuer" required></label>
+          <label>Publication date *<input name="publication_date" type="date" required></label><label>Source URL<input name="source_url" type="url"></label></div>
+          <label>Basis for using this copy *<input name="use_basis" required placeholder="Publication terms or written permission"></label>
+          <label>CSV file *<input name="file" type="file" accept=".csv,text/csv" required></label>
+          <p class="muted">Required headers: full_name, province, district, llg, ward. Optional: village, source_reference. Upload in batches; a staging snapshot is not used for comparison until published.</p>
+          <label class="choice"><input name="terms_reviewed" type="checkbox" required><span>I reviewed the source and its permitted use for this private comparison.</span></label>
+          <button class="primary" type="submit">Stage file</button><p id="rollMessage" class="feedback" role="status"></p>
+          </form></div>
+      </section>
+      <section id="areas" class="tab card" hidden>
+        <h1>Geographic reference</h1><p class="muted">Use verified spellings and boundaries before registering real people.</p>
+        <form id="areaForm"><div class="grid"><label>Province *<input name="province" required></label><label>District *<input name="district" required></label><label>LLG *<input name="llg" required></label><label>Ward *<input name="ward" required></label><label>Village (optional)<input name="village"></label></div>
+        <button class="primary">Add area</button><p id="areaMessage" class="feedback" role="status"></p></form><div id="areaRows"></div>
+      </section>
+      <section id="staff" class="tab card" hidden>
+        <h1>Staff assignments</h1><p class="muted">Create the named account in Supabase Auth first, then assign its Auth user ID here. Only an administrator can change staff access.</p>
+        <form id="staffForm"><div class="grid"><label>Auth user ID *<input name="user_id" required></label><label>Role *<select name="role"><option value="officer">Officer</option><option value="admin">Administrator</option></select></label>
+        <label>Province<input name="province"></label><label>District<input name="district"></label><label>LLG<input name="llg"></label><label>Ward<input name="ward"></label></div>
+        <button class="primary">Assign user</button><p id="staffMessage" class="feedback" role="status"></p></form><div id="staffRows"></div>
+      </section>
+      <section id="audit" class="tab card" hidden><h1>Audit history</h1><p class="muted">Recent record and review events, visible only to administrators.</p><div id="auditRows"></div></section>
       <section id="future" class="tab card" hidden>
         <h1>Future capture facilities</h1>
         <div class="grid"><div class="future"><h2>One fingerprint</h2><p>Reserved for a tested Bluetooth reader and central duplicate review. No fingerprint is collected.</p></div><div class="future"><h2>Iris</h2><p>Reserved for a dedicated iris camera and SDK if later justified. No eye image is collected.</p></div></div>
       </section>
+      <dialog id="editDialog" class="card">
+        <form id="editForm"><h2>Correct private record</h2><p class="muted">Corrections are logged. This does not update the official roll.</p>
+          <div class="grid"><label>Name *<input name="full_name" required></label><label>Phone<input name="phone"></label>
+          <label>Province *<input name="province" required></label><label>District *<input name="district" required></label>
+          <label>LLG *<input name="llg" required></label><label>Ward *<input name="ward" required></label>
+          <label>Village *<input name="village" required></label><label>Household reference<input name="household_ref"></label></div>
+          <label>Official roll assistance<select name="roll_assistance"><option value="not_checked">Not checked</option><option value="refer_official_check">Refer to PNGEC process</option><option value="person_reports_enrolled">Person reports enrolled</option></select></label>
+          <p id="editMessage" class="feedback" role="status"></p>
+          <button class="primary" type="submit">Save correction</button><button id="cancelEdit" type="button">Cancel</button>
+        </form>
+      </dialog>
     </div>
   </div>
 </body>
