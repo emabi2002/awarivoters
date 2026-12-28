@@ -59,8 +59,9 @@ export function createModules(api, staff) {
     const response = await api.request(`/rest/v1/${table}?${query(params)}`);
     return response.json();
   };
-  const post = async (table, body, preferences = 'return=representation') => {
-    const response = await api.request(`/rest/v1/${table}`, {
+  const post = async (table, body, preferences = 'return=representation', conflict = '') => {
+    const suffix = conflict ? `?${query({on_conflict:conflict})}` : '';
+    const response = await api.request(`/rest/v1/${table}${suffix}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json', Prefer: preferences },
       body: JSON.stringify(body)
     });
@@ -184,7 +185,7 @@ export function createModules(api, staff) {
       }
       for(let start=0;start<rows.length;start+=200){
         await post('awari_roll_rows',rows.slice(start,start+200).map(row=>({...row,snapshot_id:id})),
-          'resolution=ignore-duplicates,return=minimal');
+          'resolution=ignore-duplicates,return=minimal','snapshot_id,source_line');
         msg('rollMessage',`Staging ${Math.min(start+200,rows.length)} of ${rows.length} rows…`);
       }
       msg('rollMessage',`Staged ${rows.length} rows. Check the snapshot and publish it for comparison.`);
