@@ -1,11 +1,11 @@
 # Awari system status
 
-Updated 28 December 2026. Awari is a private election-team registry, separate from PNGEC enrolment. The connected Supabase project is **Awari Voters Registration**. The first administrator is assigned. The application has not been deployed to a website and no citizen or roll data is in the project.
+Updated 28 December 2026. Awari is a private election-team registry, separate from PNGEC enrolment. The connected Supabase project is **Awari Voters Registration**. The first administrator is assigned. A protected Netlify staging snapshot is deployed; no citizen or roll data is in the project.
 
 | Module | Implemented in draft branch | Before live field use |
 |---|---|---|
 | Staff authentication and access | Named Supabase Auth login; admin/officer assignment; officers restricted by province/district/LLG/ward; admin can assign and disable existing Auth users | Invite field officers, MFA, disable public signup, test cross-ward access with two real sessions |
-| Photo registration | Separate consent, phone camera/file selection, JPEG resizing, private bucket, authenticated photo retrieval | Test on field devices; notice/retention approval; retry and orphan cleanup; backup and deletion |
+| Photo registration | Separate consent, phone camera/file selection, JPEG resizing, private bucket, authenticated retrieval and original-officer retry using a stable object path | Test on field devices; notice/retention approval; orphan audit/cleanup; backup and deletion |
 | People and households | Private person creation, indexed ward-scoped same-name candidate check, exact-name record lookup, household creation/link with matching reference, village and ward enforced in form and database, direct review action, admin correction and audit metadata | Verified geographic codes, broader search, merge/correction rules, data export approvals |
 | Geographic references | Admin area list/create and active flag in database | Verify PNG administrative hierarchy and village spelling; constrain entry to approved codes |
 | Common roll | CSV staging with source date, issuer, SHA-256, use basis, idempotent batches and immutable publish gate; remains empty | Deferred until a permitted published copy is available, then map columns and test large-file ingestion |
@@ -25,7 +25,7 @@ Updated 28 December 2026. Awari is a private election-team registry, separate fr
 
 ## Next delivery gate
 
-1. Set up a restricted test website for the app and run the administrator login with fictional people and photo files.
+1. Use the protected staging site at https://awari-registration-staging.netlify.app and run administrator login with fictional people and photo files. Netlify team sign-in is required; this was a manual snapshot deploy.
 2. Create two fictional officer accounts in different wards and verify the row and photo policies, staff disabling, and audit events.
 3. Continue private registration testing without the common roll. Leave the upload facility empty until a permitted source is available.
 4. Field-test the encrypted draft pilot, including offline reload, lost device and interrupted sync; complete retention/deletion, backups, performance testing and field training before collecting real registrations.
