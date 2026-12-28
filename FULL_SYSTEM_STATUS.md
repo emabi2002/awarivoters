@@ -21,7 +21,7 @@ Updated 28 December 2026. Awari is a private election-team registry, separate fr
 - Read-only queries confirmed that count and comparison functions execute on the empty database. Anonymous table SELECT privileges are absent. A read-only SQL simulation under the assigned administrator's authenticated role saw one staff row and evaluated admin access as true; this is not a browser login test.
 - Seven local API, duplicate lookup, CSV parser, household validation and draft-encryption tests pass; source scripts pass syntax checks. The duplicate candidate RPC executes under the administrator's authenticated role on the empty project. A rolled-back database test accepted a matching fictional household and rejected a different village with the intended trigger error; no test records remain.
 - The project security check currently reports **leaked-password protection disabled**. This Auth setting must be enabled before real field use.
-- Browser end-to-end validation is pending because the available local Chromium executable could not launch. No real administrator browser login has been performed. Cross-ward testing is deferred until staff access is enabled.
+- Browser end-to-end validation is pending because the available local Chromium executable could not launch. The existing administrator successfully signed in through Supabase Auth and read an active admin assignment with the returned user token; that test session was signed out. A browser login through the protected staging site has not been performed. Cross-ward testing is deferred until staff access is enabled.
 
 ## Next delivery gate
 
