@@ -45,6 +45,7 @@
             <label>Household reference (optional)<input name="household_ref" maxlength="80"></label>
           </div>
           <label>Existing household (optional)<select id="householdSelect" name="household_id"><option value="">None selected</option></select></label>
+          <div class="search"><label>Find a household reference<input id="householdLookup" placeholder="Exact reference"></label><button id="householdLookupButton" type="button">Find household</button></div>
           <label>Official roll assistance
             <select name="roll_assistance">
               <option value="not_checked">Not checked</option>
@@ -72,7 +73,7 @@
       </section>
       <section id="monitor" class="tab card" hidden>
         <h1>Desktop monitor</h1>
-        <div class="metrics"><div><strong id="recentCount">0</strong><span>Recent visible records</span></div><div><strong id="photoCount">0</strong><span>Recent records with photos</span></div><div><strong>—</strong><span>Official roll snapshot</span></div></div>
+        <div class="metrics"><div><strong id="recentCount">0</strong><span>Recent visible records</span></div><div><strong id="photoCount">0</strong><span>Recent records with photos</span></div><div><strong id="snapshotCount">0</strong><span>Published snapshots</span></div></div>
         <p class="muted">The first two figures describe the 50 most recent records visible to this account. The ward totals below count all visible private records. Roll snapshots remain separate.</p>
         <h2>Private registrations by ward</h2><div id="areaCounts"></div>
         <h2>Compare a published snapshot</h2><label>Snapshot<select id="compareSnapshot"></select></label>
