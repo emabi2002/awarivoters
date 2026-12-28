@@ -6,9 +6,9 @@ Updated 28 December 2026. Awari is a private election-team registry, separate fr
 |---|---|---|
 | Staff authentication and access | Named Supabase Auth login; admin/officer assignment; officers restricted by province/district/LLG/ward; admin can assign and disable existing Auth users | Invite field officers, MFA, disable public signup, test cross-ward access with two real sessions |
 | Photo registration | Separate consent, phone camera/file selection, JPEG resizing, private bucket, authenticated photo retrieval | Test on field devices; notice/retention approval; retry and orphan cleanup; backup and deletion |
-| People and households | Private person creation, exact-name lookup, household creation/link, admin correction and audit metadata | Verified geographic codes, broader search, merge/correction rules, data export approvals |
+| People and households | Private person creation, exact-name lookup, household creation/link with matching reference, village and ward enforced in form and database, direct review action, admin correction and audit metadata | Verified geographic codes, broader search, merge/correction rules, data export approvals |
 | Geographic references | Admin area list/create and active flag in database | Verify PNG administrative hierarchy and village spelling; constrain entry to approved codes |
-| Common roll | CSV staging with source date, issuer, SHA-256, use basis, idempotent batches and immutable publish gate | Obtain the actual permitted roll file and map its columns; test large-file ingestion and source terms |
+| Common roll | CSV staging with source date, issuer, SHA-256, use basis, idempotent batches and immutable publish gate; remains empty | Deferred until a permitted published copy is available, then map columns and test large-file ingestion |
 | Comparison | Paginated exact name/area candidate results and ward roll counts; human review | Test spelling variants and source quality; ensure only comparable years/boundaries are presented |
 | Review and audit | Officer-created cases, admin resolution, record/photo/review/correction events | Train reviewers, add audit export and documented adjudication rules |
 | Desktop reporting | Recent visible records, ward private totals, photo totals and selected roll counts | Population source/year, reconciled status metrics and performance at 100,000 records |
@@ -17,9 +17,9 @@ Updated 28 December 2026. Awari is a private election-team registry, separate fr
 
 ## Verification so far
 
-- Five migrations applied to the dedicated Supabase project. Eight public Awari tables have RLS; a private JPEG photo bucket exists.
+- Six migrations applied to the dedicated Supabase project. Eight public Awari tables have RLS; a private JPEG photo bucket exists.
 - Read-only queries confirmed that count and comparison functions execute on the empty database. Anonymous table SELECT privileges are absent. A read-only SQL simulation under the assigned administrator's authenticated role saw one staff row and evaluated admin access as true; this is not a browser login test.
-- Five local API, CSV parser and draft-encryption tests pass; source scripts pass syntax checks.
+- Six local API, CSV parser, household validation and draft-encryption tests pass; source scripts pass syntax checks.
 - The project security check currently reports **leaked-password protection disabled**. This Auth setting must be enabled before real field use.
 - Browser end-to-end validation is pending because the available local Chromium executable could not launch. No real staff login or cross-ward session test has been performed.
 
@@ -27,7 +27,7 @@ Updated 28 December 2026. Awari is a private election-team registry, separate fr
 
 1. Set up a restricted test website for the app and run the administrator login with fictional people and photo files.
 2. Create two fictional officer accounts in different wards and verify the row and photo policies, staff disabling, and audit events.
-3. Supply a real common-roll file or published link so its schema and permissions can be assessed; use fictional CSV until then.
+3. Continue private registration testing without the common roll. Leave the upload facility empty until a permitted source is available.
 4. Field-test the encrypted draft pilot, including offline reload, lost device and interrupted sync; complete retention/deletion, backups, performance testing and field training before collecting real registrations.
 
 Do not put personal data, photos, roll extracts or secrets in the public GitHub repository.
