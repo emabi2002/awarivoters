@@ -1,11 +1,11 @@
 # Awari photo registration milestone
 
-The [photo-first application](../app/index.html) is separate from the fictional [prototype](../prototype/index.html). It uses a **dedicated Supabase project**, named staff accounts, ward-scoped database policies and a private photo bucket. It has not been connected to a live Awari database yet.
+The [photo-first application](../app/index.html) is separate from the fictional [prototype](../prototype/index.html). It uses a **dedicated Supabase project**, named staff accounts, ward-scoped database policies and a private photo bucket. The migration was applied to the dedicated **Awari Voters Registration** project on 28 December 2026. The project has no application users or private records yet.
 
 ## Setup
 
-1. Create a dedicated Awari Supabase project. Record who controls it and approve the registration notice, consent wording, retention period and staff assignment process before collecting real information.
-2. Apply [the migration](../supabase/migrations/20261228_photo_registry.sql) in that project's SQL editor. It creates staff, private people, audit events and a private 1 MB JPEG photo bucket with row-level policies.
+1. Use the existing dedicated Awari Voters Registration Supabase project. Record who controls it and approve the registration notice, consent wording, retention period and staff assignment process before collecting real information.
+2. [The migration](../supabase/migrations/20261228_photo_registry.sql) has been applied. It created staff, private people, audit events and a private 1 MB JPEG photo bucket with row-level policies. Do not run it a second time.
 3. In Supabase Authentication, create each named officer account. Disable public self-signup. Require MFA for administrators and officers before real collection.
 4. Provision a first administrator with the SQL editor, replacing the UUID with the user's actual Auth ID:
 
@@ -22,7 +22,7 @@ The [photo-first application](../app/index.html) is separate from the fictional 
            'Verified Province', 'Verified District', 'Verified LLG', 'Verified Ward');
    ```
 
-6. Set `app/config.js` to the project's URL and **publishable key**. Never use a secret or service-role key in a browser file. Serve the repository over HTTPS (or localhost for development). Keep this project separate from other clients' databases.
+6. `app/config.js` now contains this project's URL and **publishable key**. Never use a secret or service-role key in a browser file. Serve the repository over HTTPS (or localhost for development). Keep this project separate from other clients' databases.
 7. Sign in as an assigned officer. Test that an officer cannot read or create records outside the assigned ward and cannot download another ward's photo. Test that anonymous users cannot list either table or photo bucket. Check backup and deletion procedures before live collection.
 
 ## Current workflow
