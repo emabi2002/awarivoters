@@ -127,6 +127,31 @@ async function refreshRecords(name = '') {
     const roll = document.createElement('small');
     roll.textContent = `Official roll assistance: ${row.roll_assistance.replaceAll('_', ' ')}`;
     detail.append(title, area, ref, roll);
+    if (row.consent_photo_at && !row.photo_path && row.created_by === api.session.user.id) {
+      const retry = document.createElement('label');
+      retry.className = 'photo-retry';
+      retry.textContent = 'Attach consented photo';
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'image/jpeg,image/png,image/webp';
+      input.setAttribute('capture','user');
+      input.addEventListener('change', async () => {
+        if (!input.files[0]) return;
+        input.disabled = true;
+        try {
+          const photo = await preparePhoto(input.files[0]);
+          await api.uploadPhoto(row.id, photo);
+          message('recordMessage', `Photo attached to Awari record ${row.id}.`);
+          await refreshRecords($('nameSearch').value);
+          await modules?.counts();
+        } catch (error) {
+          message('recordMessage', `Photo attachment for ${row.id} failed: ${error.message}`, true);
+          input.disabled = false;
+        }
+      });
+      retry.append(input);
+      detail.append(retry);
+    }
     const review = document.createElement('button');
     review.type = 'button';
     review.textContent = 'Open review case';
