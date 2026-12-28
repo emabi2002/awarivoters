@@ -53,9 +53,11 @@ flowchart TD
 
 The comparison does not write back to the roll. A private record does not establish eligibility; a possible match does not prove that two records refer to one person. Staff biometric unlock is different from capturing a citizen's biometric data.
 
-## First milestone
+## Current photo milestone
 
-The existing HTML prototype demonstrates fictional desktop and mobile screens. The next software milestone is a secured development environment with staff login, geographic assignment, private person/household entry, consent history and a database migration. It is complete when two authorised users can create and review fictional records in different assigned areas, and unauthorised cross-area access is rejected by the server.
+The [photo-first application](app/index.html), [migration](supabase/migrations/20261228_photo_registry.sql) and [setup guide](PHOTO_MVP_SETUP.md) have been added to the development branch. They implement staff sign-in calls, ward-scoped policies, private records, separate photo consent, image resizing and private photo access. API tests pass with mocked responses. A dedicated Awari Supabase project has not been chosen or provisioned, so live database policies, photo storage, real-device behaviour and the 100,000-record load have not been verified. The application is **not ready for live registrations**.
+
+The next acceptance gate is a dedicated development project with fictional records: two named users in different wards must be unable to read each other's records/photos, photo failure must preserve a reviewable record, and an administrator must be able to audit actions. The offline workflow and retention/deletion controls remain separate work before field use.
 
 ## Decisions that affect implementation
 
