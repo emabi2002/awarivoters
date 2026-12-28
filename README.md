@@ -2,9 +2,11 @@
 
 A **private field registry prototype** for phone, tablet, and desktop review. It is separate from PNG Electoral Commission (PNGEC) enrolment and the official common roll.
 
-See [the full development plan](DEVELOPMENT_PLAN.md) for the the complete delivery sequence, acceptance checks and outstanding decisions. The supplied portrait has been prepared as a transparent web asset at [assets/awari-portrait-transparent.png](assets/awari-portrait-transparent.png).\n\n## Try the prototype
+See [the full development plan](DEVELOPMENT_PLAN.md) for the complete delivery sequence, acceptance checks and outstanding decisions. The supplied portrait has been prepared as a transparent web asset at [assets/awari-portrait-transparent.png](assets/awari-portrait-transparent.png).
 
-Serve [prototype/index.html](prototype/index.html) on localhost or HTTPS, then open it in a browser. The camera preview needs a secure context and camera permission. It uses fictional examples and keeps any entries in memory only. Refreshing the page clears them. It has a consent-gated local photo preview which is discarded when cleared or saved. It also has a consent-gated **single-finger camera image preview** with retake and discard. For live camera access, serve the prototype on HTTPS or localhost. It has no backend, account system, offline sync, live roll feed, file import, fingerprint template extraction, fingerprint matching, or face recognition.
+## Try the prototype
+
+Serve [prototype/index.html](prototype/index.html) on localhost or HTTPS, then open it in a browser. It uses fictional examples and keeps entries in this browser tab only. With separate consent, an officer can choose or take a registration photo and see it on the local record list. Resetting or refreshing clears the record and photo. There is no backend, account system, persistent storage, offline sync, live roll feed, file import, face recognition, fingerprint capture, or iris capture. Fingerprint and iris appear as disabled future facilities.
 
 Screens: overview, new private visit, records, desktop monitor, households, roll comparison, official roll help, biometrics, and settings.
 
@@ -18,7 +20,7 @@ An actual import must retain the issuing body, publication date, area, source fi
 
 ## Biometric boundary
 
-The demonstration does not collect or match voter faces or fingerprints. A device's fingerprint unlock can authenticate a staff member, but does not enrol a person's fingerprint. Any live collection needs a documented lawful purpose, informed consent, suitable scanner hardware, security and retention controls, and an approved use independent of this demonstration.
+The demonstration previews a consented photo in the browser tab. It does not identify people from faces or collect fingerprints or iris images. A device's fingerprint unlock can authenticate a staff member, but does not enrol a person's fingerprint. Any live collection needs a documented lawful purpose, informed consent, suitable scanner hardware, security and retention controls, and an approved use independent of this demonstration.
 
 ## Public repository
 
@@ -32,6 +34,7 @@ The demonstration does not collect or match voter faces or fingerprints. A devic
 - Add named staff accounts, area-based permissions, encrypted mobile storage, server-side validation, audit logging, backup, and conflict-aware sync.
 - Obtain and document the terms for each common-roll copy before implementing a bulk import.
 - Test matching quality and a human review process with fictional data first.
+- Integrate a one-finger Bluetooth reader only after device and licence testing. Reserve iris integration for a later decision with appropriate camera hardware and SDK.
 
 ## Sources
 
