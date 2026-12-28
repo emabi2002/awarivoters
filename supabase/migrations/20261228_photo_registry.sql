@@ -71,7 +71,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 revoke all on function awari_private.record_audit() from public, anon, authenticated;
 drop trigger if exists awari_people_audit on public.awari_people;
 create trigger awari_people_audit
