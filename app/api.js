@@ -117,7 +117,7 @@ export class AwariApi {
     return (await response.json())[0] || null;
   }
 
-  async uploadPhoto(personId, blob, objectId = crypto.randomUUID()) {
+  async uploadPhoto(personId, blob, objectId = 'registration') {
     const path = `${personId}/${objectId}.jpg`;
     try {
       await this.request(`/storage/v1/object/awari-photos/${path}`, {
