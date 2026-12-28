@@ -1,6 +1,6 @@
 # Awari contactless fingerprint SDK evaluation
 
-**Requirement:** capture one labelled finger through a phone camera in the private Awari app, perform quality checks and extract a template suitable for a human-reviewed duplicate-candidate workflow. A photo preview alone is not biometric enrolment.
+**Status:** background research for a future one-finger module. Photo registration is the current development focus. Fingerprint capture is disabled in the prototype. A suitable future reader and matching service must be tested at 100,000 records.
 
 ## Shortlist checked 28 December 2026
 
@@ -34,9 +34,9 @@ A physical one-finger scanner avoids the unverified phone-camera capture pipelin
 
 For the pilot, buy at most one reader after vendor confirmation, scan a consented test set, verify export of a usable image/template, compare same-finger and different-finger samples, test offline capture and secure sync, and benchmark a server-side search at projected scale. No real fingerprint images or templates belong in this public repository.
 
-## Recommendation
+## Recommendation for the current phase
 
-Start by requesting Neurodactyl's one-finger web demonstration and Innovatrics' evaluation build. The first directly fits a one-finger capture screen; the second demonstrates local template extraction and matching. Test Fingerprint Xpress if the vendor confirms support for the team's actual Android versions. TECH5 is not required. Do not claim that any SDK is selected, free, licensed, or integrated until its terms and trial results are reviewed.
+Build photo registration and the private record workflow first. Keep the Bluetooth fingerprint integration disabled. If a later pilot proceeds, test one SecuGen Unity 20 Bluetooth unit and its free developer kit on the team's Android phone model, then validate export, secure sync and central matching at the projected scale. The earlier phone-camera SDK shortlist remains a fallback research option, not the chosen implementation.
 
 ## Evaluation questions for each vendor
 
@@ -51,7 +51,7 @@ Start by requesting Neurodactyl's one-finger web demonstration and Innovatrics' 
 
 ## Integration gate
 
-The existing [camera step](../prototype/index.html) opens the phone camera and previews one image in memory. It does **not** produce a template or match a person. When an evaluation licence and SDK arrive, replace the image-only capture with the SDK component and implement the device-to-private-backend contract. Keep the reviewed private register separate from the PNGEC roll snapshot, which does not expose Awari-compatible fingerprint templates.
+The [prototype](../prototype/index.html) has disabled fingerprint and iris facilities. No camera preview, template extraction or matching runs for either. The production contract will be designed after a tested device and licence are selected. The PNGEC roll snapshot does not contain Awari fingerprint templates.
 
 ## Sources
 
