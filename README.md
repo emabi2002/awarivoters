@@ -2,7 +2,7 @@
 
 A **private field registry prototype** for phone, tablet, and desktop review. It is separate from PNG Electoral Commission (PNGEC) enrolment and the official common roll.
 
-## Try the prototype
+See [the full development plan](DEVELOPMENT_PLAN.md) for the 20 delivery steps, acceptance checks and outstanding decisions. The supplied portrait has been prepared as a transparent web asset at [assets/awari-portrait-transparent.png](assets/awari-portrait-transparent.png).\n\n## Try the prototype
 
 Open [prototype/index.html](prototype/index.html) in a browser. It uses fictional examples and keeps any entries in memory only. Refreshing the page clears them. It has no backend, account system, offline sync, live roll feed, file import, or biometric capture.
 
