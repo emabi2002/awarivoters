@@ -6,7 +6,9 @@ See [the full development plan](DEVELOPMENT_PLAN.md) for the complete delivery s
 
 ## Photo-first application
 
-A separate [photo registration application](app/index.html) now has staff sign-in, private person records, ward-scoped access policies, consented photo capture and private storage calls. The [database migration](supabase/migrations/20261228_photo_registry.sql) has been applied to the dedicated Awari Voters Registration Supabase project, and the application uses its public project URL and publishable key. Follow the [setup guide](PHOTO_MVP_SETUP.md) to provision named staff. No secret key or real records are in this repository. Run the API tests with `npm test` (Node 20+). This is a development milestone connected to an empty database, but it has no staff accounts and has not been field tested.
+The [connected application](app/index.html) now includes staff sign-in, private person records, ward-scoped access, consented photo capture, households, area references, staff assignments, dated roll CSV staging, paginated comparison, review cases, administrator corrections, audit history and desktop ward counts. The [database migration](supabase/migrations/20261228_photo_registry.sql) has been applied to the dedicated Awari Voters Registration Supabase project, and the application uses its public project URL and publishable key. Follow the [setup guide](PHOTO_MVP_SETUP.md) to provision named staff. No secret key or real records are in this repository. Run the API and CSV tests with `npm test` (Node 20+). The first administrator is assigned. No citizen or roll records have been entered, and the workflows have not yet been field tested. Use only fictional data during validation.
+
+See [the current module status](FULL_SYSTEM_STATUS.md) and [fictional CSV format](examples/fictional_roll.csv). The GitHub branch remains a draft pull request; no live website has been deployed.
 
 ## Try the fictional prototype
 
