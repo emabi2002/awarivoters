@@ -91,12 +91,10 @@ function applyScope() {
   const area = ['province', 'district', 'llg', 'ward'];
   for (const key of area) {
     const input = form.elements.namedItem(key);
-    input.value = staff.role === 'officer' ? staff[key] : '';
-    input.readOnly = staff.role === 'officer';
+    input.value = '';
+    input.readOnly = false;
   }
-  $('staffLabel').textContent = staff.role === 'admin'
-    ? 'Administrator • all assigned areas'
-    : `Officer • ${staff.province} / ${staff.district} / ${staff.llg} / ${staff.ward}`;
+  $('staffLabel').textContent = 'Administrator • single-user test phase';
 }
 async function refreshRecords(name = '') {
   clearRecordPhotos();
@@ -205,7 +203,7 @@ $('loginForm').addEventListener('submit', async event => {
     await api.signIn(field(form, 'email'), field(form, 'password'));
     form.reset();
     staff = await api.staff();
-    if (!staff?.active) throw new Error('This account has no active Awari assignment.');
+    if (!staff?.active || staff.role !== 'admin') throw new Error('Only the assigned Awari administrator can sign in during this test phase.');
     modules = createModules(api, staff);
     applyScope();
     $('loginPanel').hidden = true;
