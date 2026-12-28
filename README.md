@@ -4,7 +4,7 @@ A **private field registry prototype** for phone, tablet, and desktop review. It
 
 See [the full development plan](DEVELOPMENT_PLAN.md) for the the complete delivery sequence, acceptance checks and outstanding decisions. The supplied portrait has been prepared as a transparent web asset at [assets/awari-portrait-transparent.png](assets/awari-portrait-transparent.png).\n\n## Try the prototype
 
-Open [prototype/index.html](prototype/index.html) in a browser. It uses fictional examples and keeps any entries in memory only. Refreshing the page clears them. It has a consent-gated local photo preview which is discarded when cleared or saved. It has no backend, account system, offline sync, live roll feed, file import, fingerprint capture, or face recognition.
+Serve [prototype/index.html](prototype/index.html) on localhost or HTTPS, then open it in a browser. The camera preview needs a secure context and camera permission. It uses fictional examples and keeps any entries in memory only. Refreshing the page clears them. It has a consent-gated local photo preview which is discarded when cleared or saved. It also has a consent-gated **single-finger camera image preview** with retake and discard. For live camera access, serve the prototype on HTTPS or localhost. It has no backend, account system, offline sync, live roll feed, file import, fingerprint template extraction, fingerprint matching, or face recognition.
 
 Screens: overview, new private visit, records, desktop monitor, households, roll comparison, official roll help, biometrics, and settings.
 
