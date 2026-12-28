@@ -1,11 +1,11 @@
 # Awari photo registration milestone
 
-The [photo-first application](../app/index.html) is separate from the fictional [prototype](../prototype/index.html). It uses a **dedicated Supabase project**, named staff accounts, ward-scoped database policies and a private photo bucket. The migration was applied to the dedicated **Awari Voters Registration** project on 28 December 2026. The first administrator has been assigned in the project. There are no private records yet. Do not commit staff credentials or account identifiers here.
+The [photo-first application](../app/index.html) is separate from the fictional [prototype](../prototype/index.html). It uses the dedicated Awari Supabase project, named staff accounts, ward-scoped database policies and a private photo bucket. The migration was applied to the dedicated **Awari Voters Registration** project on 28 December 2026. The first administrator has been assigned in the project. There are no private records yet. Do not commit staff credentials or account identifiers here.
 
 ## Setup
 
 1. Use the existing dedicated Awari Voters Registration Supabase project. Record who controls it and approve the registration notice, consent wording, retention period and staff assignment process before collecting real information.
-2. [The migration](../supabase/migrations/20261228_photo_registry.sql) has been applied. It created staff, private people, audit events and a private 1 MB JPEG photo bucket with row-level policies. Do not run it a second time.
+2. [The migration](supabase/migrations/20261228043930_awari_photo_registry.sql) has been applied. It created staff, private people, audit events and a private 1 MB JPEG photo bucket with row-level policies. Do not run it a second time.
 3. The first administrator account exists in Supabase Authentication and has an Awari admin assignment. Create each additional named officer account. Disable public self-signup. Require MFA for administrators and officers before real collection.
 4. The first administrator has already been provisioned. For a later replacement, use the SQL editor with that person's verified Auth ID:
 
@@ -38,3 +38,7 @@ The [photo-first application](../app/index.html) is separate from the fictional 
 Before a province-wide rollout, add verified geographic codes, account provisioning and revocation UI, a photo attachment retry and orphan cleanup job, correction and deletion workflow, backups and restore drills, offline encrypted capture/sync, audit review, accessible English/Tok Pisin notices, and load tests at projected volume. An administrator must not treat this milestone as ready for 100,000 real registrations.
 
 The repository is public. Never commit real people, photos, credentials, roll extracts, or project secrets.
+
+## Extended modules
+
+The [core migrations](supabase/migrations/) add households, geographic references, staff assignment, staged CSV roll snapshots, paginated exact-match comparison, review cases, administrator corrections, audit events and real ward counts. [FULL_SYSTEM_STATUS.md](FULL_SYSTEM_STATUS.md) tracks what still needs testing and completion. A published roll snapshot is immutable; a staged import can be resumed using the same CSV checksum. Import only a copy whose use terms have been reviewed.
