@@ -6,7 +6,7 @@ See [the full development plan](DEVELOPMENT_PLAN.md) for the complete delivery s
 
 ## Photo-first application
 
-The [connected application](app/index.html) now includes staff sign-in, private person records, ward-scoped access, consented photo capture, households, area references, staff assignments, dated roll CSV staging, paginated comparison, review cases, administrator corrections, audit history and desktop ward counts. The [database migration](supabase/migrations/20261228_photo_registry.sql) has been applied to the dedicated Awari Voters Registration Supabase project, and the application uses its public project URL and publishable key. Follow the [setup guide](PHOTO_MVP_SETUP.md) to provision named staff. No secret key or real records are in this repository. Run the API and CSV tests with `npm test` (Node 20+). The first administrator is assigned. No citizen or roll records have been entered, and the workflows have not yet been field tested. Use only fictional data during validation.
+The [connected application](app/index.html) now includes staff sign-in, private person records, ward-scoped access, consented photo capture, households, area references, staff assignments, dated roll CSV staging, paginated comparison, review cases, administrator corrections, audit history, desktop ward counts, and encrypted local draft/sync pilot. The [database migration](supabase/migrations/20261228043930_awari_photo_registry.sql) has been applied to the dedicated Awari Voters Registration Supabase project, and the application uses its public project URL and publishable key. Follow the [setup guide](PHOTO_MVP_SETUP.md) to provision named staff. No secret key or real records are in this repository. Run the API, CSV and encryption tests with `npm test` (Node 20+). The first administrator is assigned. No citizen or roll records have been entered, and the workflows have not yet been field tested. Use only fictional data during validation.
 
 See [the current module status](FULL_SYSTEM_STATUS.md) and [fictional CSV format](examples/fictional_roll.csv). The GitHub branch remains a draft pull request; no live website has been deployed.
 
@@ -36,9 +36,9 @@ The fictional demonstration previews a consented photo in the browser tab. The s
 
 - Agree on a data controller, privacy notice, consent and retention rules.
 - Establish verified province, district, LLG, ward, and village reference data.
-- Build separate private registry and official snapshot tables with restricted access.
-- Test named staff accounts and area policies in a dedicated development project; complete encrypted offline storage, backup, corrections and conflict-aware sync before a field rollout.
-- Obtain and document the terms for each common-roll copy before implementing a bulk import.
+- Field-test the separate private registry and dated snapshot tables with two ward-scoped staff sessions.
+- Test named staff accounts and area policies in the dedicated project; validate the encrypted draft pilot on devices and complete backup, retention, deletion and conflict-aware sync before a field rollout.
+- Obtain and document the terms and exact columns for each common-roll copy before importing it into the staging workflow.
 - Test matching quality and a human review process with fictional data first.
 - Integrate a one-finger Bluetooth reader only after device and licence testing. Reserve iris integration for a later decision with appropriate camera hardware and SDK.
 
