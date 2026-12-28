@@ -127,6 +127,15 @@ async function refreshRecords(name = '') {
     const roll = document.createElement('small');
     roll.textContent = `Official roll assistance: ${row.roll_assistance.replaceAll('_', ' ')}`;
     detail.append(title, area, ref, roll);
+    const review = document.createElement('button');
+    review.type = 'button';
+    review.textContent = 'Open review case';
+    review.addEventListener('click', () => {
+      $('reviewForm').elements.namedItem('person_id').value = row.id;
+      showTab('reviews');
+      $('reviewForm').elements.namedItem('note').focus();
+    });
+    detail.append(review);
     if (staff?.role === 'admin') {
       const edit = document.createElement('button');
       edit.type = 'button';
@@ -245,6 +254,7 @@ $('personForm').addEventListener('submit', async event => {
   message('saveMessage', 'Checking and saving…');
   try {
     if (!form.reportValidity()) return;
+    modules?.validateHousehold(form);
     const file = $('photoInput').files[0];
     if (file && !$('photoConsent').checked) throw new Error('Ask for separate photo permission first.');
     const photo = file ? await preparePhoto(file) : null;
@@ -303,6 +313,7 @@ $('saveDraft').addEventListener('click', async () => {
   try {
     if (!vault) throw new Error('Unlock local drafts first.');
     if (!form.reportValidity()) return;
+    modules?.validateHousehold(form);
     const file = $('photoInput').files[0];
     if (file && !$('photoConsent').checked) throw new Error('Ask for separate photo permission first.');
     const photo = file ? await preparePhoto(file) : null;
