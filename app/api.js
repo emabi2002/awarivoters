@@ -85,6 +85,21 @@ export class AwariApi {
     return response.json();
   }
 
+  async duplicateCandidates(person) {
+    const response = await this.request('/rest/v1/rpc/awari_duplicate_candidates', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        candidate_name: person.full_name,
+        candidate_province: person.province,
+        candidate_district: person.district,
+        candidate_llg: person.llg,
+        candidate_ward: person.ward
+      })
+    });
+    return response.json();
+  }
+
   async createPerson(person) {
     const response = await this.request('/rest/v1/awari_people?select=id', {
       method: 'POST',
