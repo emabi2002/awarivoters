@@ -1,0 +1,40 @@
+# Awari photo registration milestone
+
+The [photo-first application](../app/index.html) is separate from the fictional [prototype](../prototype/index.html). It uses a **dedicated Supabase project**, named staff accounts, ward-scoped database policies and a private photo bucket. It has not been connected to a live Awari database yet.
+
+## Setup
+
+1. Create a dedicated Awari Supabase project. Record who controls it and approve the registration notice, consent wording, retention period and staff assignment process before collecting real information.
+2. Apply [the migration](../supabase/migrations/20261228_photo_registry.sql) in that project's SQL editor. It creates staff, private people, audit events and a private 1 MB JPEG photo bucket with row-level policies.
+3. In Supabase Authentication, create each named officer account. Disable public self-signup. Require MFA for administrators and officers before real collection.
+4. Provision a first administrator with the SQL editor, replacing the UUID with the user's actual Auth ID:
+
+   ```sql
+   insert into public.awari_staff (user_id, role)
+   values ('REPLACE-WITH-AUTH-USER-UUID', 'admin');
+   ```
+
+5. Assign each officer a single complete geographic scope using verified names:
+
+   ```sql
+   insert into public.awari_staff (user_id, role, province, district, llg, ward)
+   values ('REPLACE-WITH-AUTH-USER-UUID', 'officer',
+           'Verified Province', 'Verified District', 'Verified LLG', 'Verified Ward');
+   ```
+
+6. Set `app/config.js` to the project's URL and **publishable key**. Never use a secret or service-role key in a browser file. Serve the repository over HTTPS (or localhost for development). Keep this project separate from other clients' databases.
+7. Sign in as an assigned officer. Test that an officer cannot read or create records outside the assigned ward and cannot download another ward's photo. Test that anonymous users cannot list either table or photo bucket. Check backup and deletion procedures before live collection.
+
+## Current workflow
+
+- A staff member signs in with email and password. Sessions are held in memory; a refresh requires signing in again.
+- The officer enters name, geography, village and optional household/phone, records private-registry consent, and optionally records separate photo consent.
+- A photo is resized to JPEG and limited to 1 MB before upload. The person record is saved first, then the image is uploaded to a private bucket and linked. A failed photo step leaves the record and displays its Awari ID for review.
+- Recent records and exact-name lookup are subject to the officer's ward policy. Photo reads use the signed-in user's token. The desktop monitor counts only the 50 recent visible records, not all 100,000.
+- Fingerprint and iris controls remain disabled. No roll import, face matching, offline sync, bulk export or official enrolment is implemented.
+
+## Production gaps
+
+Before a province-wide rollout, add verified geographic codes, account provisioning and revocation UI, a photo attachment retry and orphan cleanup job, correction and deletion workflow, backups and restore drills, offline encrypted capture/sync, audit review, accessible English/Tok Pisin notices, and load tests at projected volume. An administrator must not treat this milestone as ready for 100,000 real registrations.
+
+The repository is public. Never commit real people, photos, credentials, roll extracts, or project secrets.
