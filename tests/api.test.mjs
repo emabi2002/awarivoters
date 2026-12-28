@@ -34,7 +34,7 @@ test('staff sign-in, private record, photo upload and read use the user token', 
   assert.equal(await api.createPerson({ full_name: 'Sample Citizen', created_by: userId }), personId);
   const path = await api.uploadPhoto(personId, new Blob(['sample'], { type: 'image/jpeg' }));
   assert.equal(path, uploadedPath);
-  assert.match(path, new RegExp(`^${personId}/[0-9a-f-]+\\.jpg$`));
+  assert.equal(path, `${personId}/registration.jpg`);
   assert.equal((await api.photo(path)).type, 'image/jpeg');
   for (const call of calls.filter(call => !call.url.includes('/auth/v1/token'))) {
     assert.equal(call.options.headers.Authorization, 'Bearer user-token');
