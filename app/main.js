@@ -1,6 +1,7 @@
 import { config } from './config.js';
 import { AwariApi, preparePhoto } from './api.js';
 import { createModules } from './modules.js';
+import { DraftVault } from './drafts.js';
 
 const $ = id => document.getElementById(id);
 let api;
@@ -9,6 +10,7 @@ let modules;
 let currentPhotoUrl;
 let recordPhotoUrls = [];
 let editingId = null;
+let vault = null;
 
 function message(id, value, error = false) {
   $(id).textContent = value;
@@ -33,6 +35,56 @@ function showTab(name) {
 }
 function field(form, name) {
   return form.elements.namedItem(name).value.trim();
+}
+function collectPerson(form, photo, id = undefined) {
+  const now = new Date().toISOString();
+  return {
+    ...(id ? {id} : {}),
+    full_name: field(form, 'full_name'),
+    phone: field(form, 'phone') || null,
+    province: field(form, 'province'),
+    district: field(form, 'district'),
+    llg: field(form, 'llg'),
+    ward: field(form, 'ward'),
+    village: field(form, 'village'),
+    household_ref: field(form, 'household_ref') || null,
+    household_id: field(form, 'household_id') || null,
+    roll_assistance: field(form, 'roll_assistance'),
+    consent_private_at: now,
+    consent_photo_at: photo ? now : null,
+    created_by: api.session.user.id
+  };
+}
+async function blobBase64(blob) {
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  let binary = '';
+  for (let start = 0; start < bytes.length; start += 8192) {
+    binary += String.fromCharCode(...bytes.subarray(start, start + 8192));
+  }
+  return btoa(binary);
+}
+function base64Blob(value) {
+  const binary = atob(value), bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return new Blob([bytes], {type:'image/jpeg'});
+}
+async function renderDrafts() {
+  const container = $('draftRows');
+  container.replaceChildren();
+  if (!vault) { container.textContent = 'Draft vault is locked.'; return; }
+  const drafts = await vault.list();
+  for (const draft of drafts) {
+    const row = document.createElement('div'); row.className = 'record';
+    const label = document.createElement('div');
+    label.textContent = `${draft.person.full_name} • ${draft.person.ward} • saved locally ${new Date(draft.savedAt).toLocaleString()}`;
+    const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = 'Discard draft';
+    remove.addEventListener('click', async () => {
+      if (!window.confirm('Discard this encrypted local draft?')) return;
+      await vault.delete(draft.id); await renderDrafts();
+    });
+    row.append(label, remove); container.append(row);
+  }
+  if (!drafts.length) container.textContent = 'No local drafts for this staff account.';
 }
 function applyScope() {
   const form = $('personForm');
@@ -136,6 +188,7 @@ $('loginForm').addEventListener('submit', async event => {
     clearRecordPhotos();
     modules?.dispose();
     modules = null;
+    vault?.lock(); vault = null;
   } finally { button.disabled = false; }
 });
 
@@ -145,6 +198,9 @@ $('signOut').addEventListener('click', async () => {
   clearRecordPhotos();
   modules?.dispose();
   modules = null;
+  vault?.lock(); vault = null;
+  $('draftPassphrase').value = '';
+  $('syncDrafts').disabled = true;
   $('recordRows').replaceChildren();
   $('personForm').reset();
   $('workspace').hidden = true;
@@ -201,22 +257,7 @@ $('personForm').addEventListener('submit', async event => {
         return;
       }
     }
-    const now = new Date().toISOString();
-    const person = {
-      full_name: name,
-      phone: field(form, 'phone') || null,
-      province: field(form, 'province'),
-      district: field(form, 'district'),
-      llg: field(form, 'llg'),
-      ward,
-      village: field(form, 'village'),
-      household_ref: field(form, 'household_ref') || null,
-      household_id: field(form, 'household_id') || null,
-      roll_assistance: field(form, 'roll_assistance'),
-      consent_private_at: now,
-      consent_photo_at: photo ? now : null,
-      created_by: api.session.user.id
-    };
+    const person = collectPerson(form, photo);
     const id = await api.createPerson(person);
     let photoFailure = '';
     if (photo) {
@@ -245,6 +286,64 @@ $('recentButton').addEventListener('click', () => {
   refreshRecords().catch(error => { $('recordRows').textContent = error.message; });
 });
 window.addEventListener('pagehide', () => { clearPreview(); clearRecordPhotos(); });
+$('unlockDrafts').addEventListener('click', async () => {
+  const input = $('draftPassphrase');
+  try {
+    vault = await DraftVault.unlock(api.session.user.id, input.value);
+    input.value = '';
+    $('syncDrafts').disabled = false;
+    await renderDrafts();
+    message('draftMessage', 'Local drafts unlocked for this session.');
+  } catch (error) { message('draftMessage', error.message, true); }
+  finally { input.value = ''; }
+});
+$('saveDraft').addEventListener('click', async () => {
+  const form = $('personForm');
+  try {
+    if (!vault) throw new Error('Unlock local drafts first.');
+    if (!form.reportValidity()) return;
+    const file = $('photoInput').files[0];
+    const photo = file ? await preparePhoto(file) : null;
+    const id = crypto.randomUUID();
+    await vault.save({
+      id, userId: api.session.user.id, savedAt: new Date().toISOString(),
+      person: collectPerson(form, photo, id),
+      photoBase64: photo ? await blobBase64(photo) : null,
+      photoObjectId: photo ? crypto.randomUUID() : null
+    });
+    clearPreview(); form.reset(); applyScope();
+    await renderDrafts();
+    message('saveMessage', `Encrypted draft ${id} saved on this device. It is not yet on the server.`);
+  } catch (error) { message('saveMessage', error.message, true); }
+});
+$('syncDrafts').addEventListener('click', async () => {
+  const button = $('syncDrafts'); button.disabled = true;
+  try {
+    if (!vault || !navigator.onLine) throw new Error('Unlock drafts and connect to the internet first.');
+    const drafts = await vault.list();
+    let completed = 0;
+    for (const draft of drafts) {
+      if (draft.userId !== api.session.user.id) throw new Error('Sign in as the original officer.');
+      let existing = await api.person(draft.id);
+      if (!existing) {
+        await api.createPerson(draft.person);
+        existing = await api.person(draft.id);
+        if (!existing) throw new Error(`Cannot verify saved record ${draft.id}; try again later.`);
+      }
+      if (draft.photoBase64 && !existing.photo_path) {
+        await api.uploadPhoto(draft.id, base64Blob(draft.photoBase64), draft.photoObjectId);
+      }
+      await vault.delete(draft.id);
+      completed++;
+      message('draftMessage', `Synced ${completed} of ${drafts.length} drafts.`);
+    }
+    await renderDrafts();
+    await refreshRecords();
+    await modules?.counts();
+    message('draftMessage', `Synced ${completed} drafts. Remaining drafts stay encrypted on this device.`);
+  } catch (error) { message('draftMessage', error.message, true); }
+  finally { button.disabled = !vault; }
+});
 $('cancelEdit').addEventListener('click', () => $('editDialog').close());
 $('editForm').addEventListener('submit', async event => {
   event.preventDefault();
