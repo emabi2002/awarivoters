@@ -6,7 +6,7 @@ The [photo-first application](app/index.html) is separate from the fictional [pr
 
 1. Use the existing dedicated Awari Voters Registration Supabase project. Record who controls it and approve the registration notice, consent wording, retention period and staff assignment process before collecting real information.
 2. [The migration](supabase/migrations/20261228043930_awari_photo_registry.sql) has been applied. It created staff, private people, audit events and a private 1 MB JPEG photo bucket with row-level policies. Do not run it a second time.
-3. The first administrator account exists in Supabase Authentication and has an Awari admin assignment. Create each additional named officer account. Disable public self-signup. Require MFA for administrators and officers before real collection.
+3. The first administrator account exists in Supabase Authentication and has an Awari admin assignment. Do not create officer accounts during this first test. Disable public self-signup and require MFA for the administrator before real collection.
 4. The first administrator has already been provisioned. For a later replacement, use the SQL editor with that person's verified Auth ID:
 
    ```sql
@@ -14,7 +14,7 @@ The [photo-first application](app/index.html) is separate from the fictional [pr
    values ('REPLACE-WITH-AUTH-USER-UUID', 'admin');
    ```
 
-5. Assign each officer a single complete geographic scope using verified names:
+5. Officer assignments are deferred. This example applies only after the administrator-only pilot restriction is deliberately removed in a later migration:
 
    ```sql
    insert into public.awari_staff (user_id, role, province, district, llg, ward)
@@ -23,7 +23,7 @@ The [photo-first application](app/index.html) is separate from the fictional [pr
    ```
 
 6. `app/config.js` now contains this project's URL and **publishable key**. Never use a secret or service-role key in a browser file. Serve the repository over HTTPS (or localhost for development). Keep this project separate from other clients' databases.
-7. Sign in as an assigned officer. Test that an officer cannot read or create records outside the assigned ward and cannot download another ward's photo. Test that anonymous users cannot list either table or photo bucket. Check backup and deletion procedures before live collection.
+7. Sign in as the existing administrator and test fictional records and photos. Officer ward tests come in a later phase. Test that anonymous users cannot list private tables or the photo bucket. Check backup and deletion procedures before live collection.
 
 ## Current workflow
 
@@ -46,3 +46,5 @@ The [core migrations](supabase/migrations/) add households, geographic reference
 ## Encrypted draft pilot
 
 After online sign-in, the officer can unlock local drafts with a separate passphrase of at least 12 characters, save a record and optional resized photo in encrypted browser storage, and sync the same draft ID when online. The passphrase stays in memory for that session. A synced draft is deleted locally only after the server record and photo are verified. An interrupted attempt can be retried. Browser storage may be cleared by the device; a fresh offline page cannot sign in. Do not use this as the sole record of a real field visit until recovery, conflict, loss and device tests are complete.
+
+The administrator-only pilot migration `20261228065608_awari_single_admin_pilot.sql` prevents officer assignments and a second active staff user. The staff assignment screen has been removed for this phase.
