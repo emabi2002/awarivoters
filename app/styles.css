@@ -27,3 +27,12 @@ select:disabled{color:#667984;background-color:#f1f5f6;opacity:1}
 #loginPanel summary{cursor:pointer;padding:12px 0;font-weight:600}
 
 #transfer:not(:empty){margin:8px 0 14px;padding:10px 14px;border-left:4px solid #158375;background:white;font-size:.92rem}
+
+#coverage summary{font-weight:700;cursor:pointer;padding:14px 0}
+#coverage article{border-bottom:1px solid #cddde3;padding:14px 0;line-height:1.6;overflow-wrap:anywhere}
+#coverage progress{width:100%;accent-color:#057863;height:14px}
+#coverage small{display:block;color:#435969}
+#visitMap{width:100%;height:auto;background:#edf5f5;border-radius:10px}
+#coverage button,#visitControls button{margin:4px 4px 4px 0}
+#deviceStatus p{border-left:4px solid #287971;padding:8px}
+#deviceStatus .low{border-color:#bd421f;color:#8d2a13}

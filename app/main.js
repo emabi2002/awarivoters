@@ -1,3 +1,4 @@
+import { fieldWorkspace } from './field.js';
 import { config } from './config.js';
 import { AwariApi, preparePhoto, tally, areaSummary, deliverDraft } from './api.js';
 import { createModules } from './modules.js';
@@ -9,7 +10,7 @@ if ('serviceWorker' in navigator) {
 }
 
 const $ = id => document.getElementById(id);
-let api;
+let api, board;
 let staff;
 let modules;
 let currentPhotoUrl;
@@ -46,6 +47,7 @@ function clearRecordPhotos() {
   recordPhotoUrls = [];
 }
 function showTab(name) {
+  if(name==='coverage')board?.refresh();
   if (name !== 'register') stopCamera();
   document.querySelectorAll('.tab').forEach(tab => { tab.hidden = tab.id !== name; });
   document.querySelectorAll('[data-tab]').forEach(button => {
@@ -253,8 +255,9 @@ $('loginForm').addEventListener('submit',async event=>{
       api.session=token?{user:{id:uid},refresh_token:token,expires_at_ms:0}:null;
     }
     api.onRenew=next=>owner.resumeToken(next.refresh_token);
-    geographyForms=new Map(await setupGeographyForms([$('personForm'),$('areaForm'),$('editForm')]));
+    geographyForms=new Map(await setupGeographyForms([$('personForm'),$('areaForm'),$('editForm'),$('assignForm')]));
     vault=owner;
+    board=await fieldWorkspace(owner,()=>api,()=>pendingAreas?sum(pendingAreas):0,geographyForms.get('personForm'));
     summary=await vault.snapshot().catch(()=>null);
     await renderDrafts();
     applyScope();form.reset();
@@ -384,14 +387,17 @@ $('personForm').addEventListener('submit', async event=>{
     if (currentPhotoBlob && !$('photoConsent').checked) throw new Error('Ask for separate photo permission first.');
     const photo = currentPhotoBlob ? await preparePhoto(currentPhotoBlob) : null;
     const id = crypto.randomUUID();
+    const person=collectPerson(form,photo,id);
+    const assigned=board?.match(person);
+    if(assigned)person.assignment_id=assigned.id;
     await vault.save({
       id, userId: vault.userId, savedAt: new Date().toISOString(),
-      person: collectPerson(form, photo, id),
+      person,
       photoBase64: photo ? await blobBase64(photo) : null,
       photoObjectId: photo ? 'registration' : null
     });
     clearPreview(); form.reset(); $('startCamera').disabled = true; applyScope();
-    message('saveMessage','Registration saved on this device.');
+    message('saveMessage',assigned?'Saved for '+assigned.officer+' • '+assigned.ward:board?.assigned()?'Saved without assignment credit. This ward does not match the device assignments.':'Registration saved on this device. No assignment loaded.');
     schedule(100);
     await renderDrafts().catch(()=>statusLine('Registration saved. Reopen Awari to check transfers.'));
   } catch (error) { message('saveMessage', error.message, true); }
@@ -454,9 +460,9 @@ function connection(){
   $('reloadSummary').disabled=!live;
   $('householdSelect').disabled=!live;
   for(const b of document.querySelectorAll('[data-tab]')){
-    if(!['register','summary','drafts'].includes(b.dataset.tab)) b.disabled=!live;
+    if(!['register','summary','drafts','coverage'].includes(b.dataset.tab)) b.disabled=!live;
   }
-  if(!live && !['register','summary','drafts'].some(id=>!$(id).hidden))showTab('summary');
+  if(!live && !['register','summary','drafts','coverage'].some(id=>!$(id).hidden))showTab('summary');
 }
 async function refreshSummary(){
   if(!navigator.onLine || !api.session)return;
@@ -553,6 +559,7 @@ async function drain(manual){
   }finally{
     try{await renderDrafts();}
     catch{statusLine('Cannot read local queue. Keep this installation and check device storage.');}
+    if(reachable)board?.refresh();
     syncing=false;$('signOut').disabled=false;connection();
     if((sent || manual) && wait!==1000 && reachable){refreshSummary();refreshRecords().catch(()=>{});modules?.load().catch(()=>{});}
     if(needsAnother)schedule(1000);else if(wait)schedule(wait);

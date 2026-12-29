@@ -1,6 +1,9 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="pg.awari.voters.pilot3" android:versionCode="4" android:versionName="0.4-pilot">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="pg.awari.voters.pilot3" android:versionCode="5" android:versionName="0.5-pilot">
  <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="35"/>
  <uses-permission android:name="android.permission.INTERNET"/>
+ <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+ <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+ <uses-feature android:name="android.hardware.location" android:required="false"/>
  <uses-permission android:name="android.permission.CAMERA"/>
  <uses-feature android:name="android.hardware.camera" android:required="false"/>
  <application android:allowBackup="false" android:usesCleartextTraffic="false" android:label="Awari Voters" android:icon="@drawable/awari" android:theme="@android:style/Theme.Material.Light.NoActionBar">

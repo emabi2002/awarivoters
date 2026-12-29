@@ -37,7 +37,7 @@
 <label>Email<input type="email" name="email" required autocomplete="username"></label>
 <label>Password<input type="password" name="password" required autocomplete="current-password"></label>
 <button type="submit">Resume transfers</button><p id="renewError" role="alert"></p></form>
-<nav class="tabs" aria-label="Workspace"><button data-tab="summary" class="active">Dashboard</button><button data-tab="register">Register</button><button data-tab="drafts">Transfers</button><button data-tab="records">Records</button><button data-tab="households">Household / Family Units</button><button data-tab="monitor">Desktop monitor</button><button data-tab="reviews">Review cases</button><button data-tab="roll">Common roll (later)</button><button data-tab="areas" data-admin hidden>Areas</button><button data-tab="audit" data-admin hidden>Audit</button><button data-tab="future">Future biometrics</button></nav>
+<nav class="tabs" aria-label="Workspace"><button data-tab="summary" class="active">Dashboard</button><button data-tab="coverage">Field coverage</button><button data-tab="register">Register</button><button data-tab="drafts">Transfers</button><button data-tab="records">Records</button><button data-tab="households">Household / Family Units</button><button data-tab="monitor">Desktop monitor</button><button data-tab="reviews">Review cases</button><button data-tab="roll">Common roll (later)</button><button data-tab="areas" data-admin hidden>Areas</button><button data-tab="audit" data-admin hidden>Audit</button><button data-tab="future">Future biometrics</button></nav>
       <p id="staffLabel" class="muted"></p>
       <section id="summary" class="tab card">
 <h1>Registrations by LLG</h1>
@@ -47,8 +47,29 @@
 <label>Filter by province, district or LLG<input id="filterArea" type="search"></label>
 <table id="areaCounts"><thead><tr><th>LLG / District / Province</th><th>Registered</th><th>Pending</th></tr></thead><tbody id="areaRows"></tbody></table>
 <p class="muted">Totals cover all locations you can access. Pending transfers are separate. A record awaiting photo sync may appear in both columns.</p></section>
+<section id="coverage" class="tab card" hidden>
+<h1>Field coverage</h1>
+<p id="deviceLabel"></p><button id="enlist">Register this device</button> <button id="updateField">Refresh</button>
+<p id="fieldNotice" role="status"></p>
+<div class="metrics"><div><strong id="wardCount">0</strong><span>Active wards</span></div><div><strong id="achieved">0</strong><span>At target</span></div><div><strong id="fieldCount">0</strong><span>Confirmed / target</span></div></div>
+<p id="fieldTime" class="muted"></p>
+<details><summary>Assign a device to an officer and ward</summary>
+<form id="assignForm"><div class="grid">
+<label>Device<select name="device_id" id="devices" required></select></label>
+<label>Officer name or staff code<input name="officer" required maxlength="100"></label>
+<label>Province<select name="province" required></select></label><label>District<select name="district" required></select></label><label>LLG<select name="llg" required></select></label><label>Ward<select name="ward" required></select></label>
+<label>Registration target<input type="number" min="1" max="1000000" name="target" required></label></div>
+<button class="primary">Assign ward</button></form></details>
+<label>Find device, officer or area<input id="fieldSearch" type="search"></label>
+<label class="choice"><input type="checkbox" id="closedAreas">Include closed assignments</label>
+<div id="allocations"></div>
+<h2>Last reported GPS check-ins</h2>
+<p class="muted">Numbers match the rows above. An officer selects the ward when checking in. Points show reported positions, not verified ward boundaries or routes.</p>
+<canvas id="visitMap" width="800" height="480" aria-label="Hela GPS check-in plot"></canvas>
+<p class="muted">Reference points: Tari Airport and Komo. North is up. Battery and queue figures reflect the last device report.</p>
+<h2>Device status</h2><div id="deviceStatus"></div></section>
 <section id="register" class="tab card" hidden>
-        <h1>New private registration</h1>
+        <h1>New private registration</h1><p id="myDevice"></p><div id="visitControls" hidden><label>Assigned area<select id="visitArea"></select></label><button id="useWard">Fill registration area</button> <button id="visit">Share GPS check-in</button><p id="visitNote" role="status"></p></div>
         <p class="muted">Explain the purpose and request separate permission before taking a registration photo. Photo capture is optional.</p>
         <form id="personForm">
           <div class="grid">

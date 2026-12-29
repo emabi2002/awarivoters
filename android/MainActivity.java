@@ -14,6 +14,20 @@ public final class MainActivity extends Activity {
   static final String HOST="appassets.androidplatform.net";
   static final String CAMERA="android.permission.CAMERA";
   WebView web;
+  String gpsOrigin;
+  GeolocationPermissions.Callback gpsCallback;
+  static final String COARSE="android.permission.ACCESS_COARSE_LOCATION", FINE="android.permission.ACCESS_FINE_LOCATION";
+  boolean gpsGranted(){
+    return checkSelfPermission(COARSE)==PackageManager.PERMISSION_GRANTED || checkSelfPermission(FINE)==PackageManager.PERMISSION_GRANTED;
+  }
+  final Runnable batteryReport=new Runnable(){
+    public void run(){
+      if(web==null || isFinishing())return;
+      int level=getSystemService(android.os.BatteryManager.class).getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY);
+      if(level>=0 && level<=100)web.evaluateJavascript("window.awariBattery="+level,null);
+      web.postDelayed(this,60000);
+    }
+  };
   PermissionRequest pending;
   ValueCallback<Uri[]> file;
   static boolean local(Uri u){
@@ -33,11 +47,15 @@ public final class MainActivity extends Activity {
     setContentView(web);
     WebSettings s=web.getSettings();
     s.setJavaScriptEnabled(true);
-    s.setDomStorageEnabled(true);
+    s.setDomStorageEnabled(true);s.setGeolocationEnabled(true);
     s.setAllowFileAccess(false);
     s.setAllowContentAccess(false);
     s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
     web.setWebViewClient(new WebViewClient(){
+      public void onPageFinished(WebView w,String url){
+        w.removeCallbacks(batteryReport);
+        if(local(Uri.parse(url)))w.post(batteryReport);
+      }
       public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest r){return true;}
       public WebResourceResponse shouldInterceptRequest(WebView w,WebResourceRequest r){
         Uri u=r.getUrl();
@@ -53,6 +71,12 @@ public final class MainActivity extends Activity {
       }
     });
     web.setWebChromeClient(new WebChromeClient(){
+      public void onGeolocationPermissionsShowPrompt(String origin,GeolocationPermissions.Callback cb){
+        if(!local(Uri.parse(origin)) || gpsCallback!=null){cb.invoke(origin,false,false);return;}
+        if(gpsGranted()){cb.invoke(origin,true,false);return;}
+        gpsOrigin=origin;gpsCallback=cb;requestPermissions(new String[]{FINE,COARSE},3);
+      }
+      public void onGeolocationPermissionsHidePrompt(){gpsCallback=null;}
       public void onPermissionRequest(PermissionRequest p){
         if(!local(p.getOrigin()) || pending!=null || !Arrays.asList(p.getResources()).contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE)){p.deny();return;}
         if(checkSelfPermission(CAMERA)==PackageManager.PERMISSION_GRANTED)p.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
@@ -71,6 +95,7 @@ public final class MainActivity extends Activity {
   }
   public void onRequestPermissionsResult(int code,String[] names,int[] results){
     super.onRequestPermissionsResult(code,names,results);
+    if(code==3 && gpsCallback!=null){gpsCallback.invoke(gpsOrigin,gpsGranted(),false);gpsCallback=null;}
     if(code==1 && pending!=null){
       if(checkSelfPermission(CAMERA)==PackageManager.PERMISSION_GRANTED)pending.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
       else pending.deny();
@@ -85,5 +110,5 @@ public final class MainActivity extends Activity {
       file=null;
     }
   }
-  protected void onDestroy(){if(file!=null)file.onReceiveValue(null);web.destroy();super.onDestroy();}
+  protected void onDestroy(){if(file!=null)file.onReceiveValue(null);web.removeCallbacks(batteryReport);web.destroy();super.onDestroy();}
 }

@@ -79,6 +79,12 @@ export class DraftVault {
     } catch { throw new Error('Incorrect local passphrase or damaged draft vault.'); }
     return new DraftVault(userId, key);
   }
+  async fieldData(name,value) {
+    const id='field:'+this.userId+':'+name;
+    if(value!==undefined)return write('meta',{id,...await sealDraft(this.key,value,id)});
+    const row=await read('meta',id);
+    return row?openDraft(this.key,row,id):null;
+  }
   async snapshot(value) {
     const id = 'summary:'+this.userId;
     if (value) return write('meta',{id,...await sealDraft(this.key,value,id)});
