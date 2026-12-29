@@ -225,9 +225,9 @@ $('loginForm').addEventListener('submit', async event => {
     staff = await api.staff();
     if (!staff?.active || staff.role !== 'admin') throw new Error('Only the assigned Awari administrator can sign in during this test phase.');
     geographyForms = new Map(await setupGeographyForms([
-      $('personForm'), $('householdForm'), $('areaForm'), $('editForm')
+      $('personForm'), $('areaForm'), $('editForm')
     ]));
-    modules = createModules(api, staff);
+    modules = createModules(api, staff, geographyForms);
     applyScope();
     $('loginPanel').hidden = true;
     $('workspace').hidden = false;

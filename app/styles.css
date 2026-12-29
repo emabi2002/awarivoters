@@ -13,4 +13,5 @@ select:disabled{color:#667984;background-color:#f1f5f6;opacity:1}
 .geo-add{display:flex;align-items:center;gap:8px;margin-top:8px}
 .geo-add input{flex:1;min-width:0;margin:0}
 .geo-add button{white-space:nowrap}
+.area-summary{padding:12px 14px;border:1px solid #dbe4e8;border-radius:7px;background:#f5f8f9;color:#526874}
 @media(max-width:520px){.geo-add{flex-wrap:wrap}.geo-add input{flex-basis:100%}}

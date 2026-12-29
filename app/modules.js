@@ -54,11 +54,11 @@ export function householdMatches(person, household) {
     .every(key => person[key] === household[key]);
 }
 
-export function createModules(api, staff) {
+export function createModules(api, staff, geographyForms = new Map()) {
   const controller = new AbortController();
   const signal = controller.signal;
   const admin = staff.role === 'admin';
-  const state = { snapshotId: '', offset: 0, householdById: new Map() };
+  const state = { snapshotId: '', offset: 0, householdById: new Map(), areaById: new Map() };
   const msg = (id, value) => { $(id).textContent = value; };
   const get = async (table, params = {}) => {
     const response = await api.request(`/rest/v1/${table}?${query(params)}`);
@@ -85,14 +85,6 @@ export function createModules(api, staff) {
     });
     return response.json();
   };
-  function scopeForm(form) {
-    for (const key of ['province','district','llg','ward']) {
-      const input = form.elements.namedItem(key);
-      input.value = admin ? '' : staff[key];
-      input.readOnly = !admin;
-    }
-  }
-  scopeForm($('householdForm'));
   document.querySelectorAll('[data-admin]').forEach(node => { node.hidden = !admin; });
 
   async function households(reference = '') {
@@ -100,22 +92,53 @@ export function createModules(api, staff) {
     if (reference) params.household_ref = `eq.${reference}`;
     const rows = await get('awari_households', params);
     state.householdById = new Map(rows.map(row => [row.id, row]));
+    let areas = [];
+    try {
+      areas = await get('awari_areas', {
+        select:'id,province,district,llg,ward,village,active',
+        order:'province.asc,district.asc,llg.asc,ward.asc',limit:'1000'
+      });
+    } catch (error) {
+      msg('householdMessage', `Created areas could not be loaded: ${error.message}`);
+    }
+    state.areaById = new Map(areas.filter(area => area.active !== false).map(area => [area.id, area]));
+    const areaPicker = $('householdAreaSelect');
+    areaPicker.replaceChildren(new Option('Select an area already created',''));
+    for (const area of state.areaById.values()) {
+      const label = `${area.village || 'Village not specified'} • ${area.ward}, ${area.llg}, ${area.district}, ${area.province}`;
+      const option = new Option(label, area.id);
+      option.disabled = !area.village;
+      areaPicker.add(option);
+    }
+    if (!state.areaById.size) areaPicker.add(new Option('Create an area in the Areas module first',''));
+    $('createHousehold').disabled = true;
+    $('householdAreaSummary').textContent = 'Choose an area from the Areas module.';
     const container = $('householdRows'); container.replaceChildren();
     const picker = $('householdSelect'); picker.replaceChildren(new Option('None selected',''));
     for (const row of rows) {
-      const label = `${row.household_ref} • ${row.village}, ${row.ward}, ${row.llg}, ${row.district}`;
+      const label = `${row.household_ref} • ${row.village}, ${row.ward}, ${row.llg}, ${row.district}, ${row.province}`;
       const card = text('div', label); card.className = 'record'; container.append(card);
       picker.add(new Option(label,row.id));
     }
     if (!rows.length) container.textContent = 'No households recorded.';
   }
-  $('householdSelect').addEventListener('change', event => {
+  $('householdAreaSelect').addEventListener('change', event => {
+    const area = state.areaById.get(event.target.value);
+    $('createHousehold').disabled = !area?.village;
+    $('householdAreaSummary').textContent = !area
+      ? 'Choose an area from the Areas module.'
+      : !area.village
+        ? 'This area has no village recorded. Create an area with a village before using it for a household.'
+        : `${area.village} • Ward ${area.ward} • ${area.llg} • ${area.district} • ${area.province}`;
+  }, {signal});
+  $('householdSelect').addEventListener('change', async event => {
     const household = state.householdById.get(event.target.value);
     if (!household) return;
     const form = $('personForm');
-    for (const key of ['household_ref','province','district','llg','ward','village']) {
+    for (const key of ['household_ref','village']) {
       form.elements.namedItem(key).value = household[key];
     }
+    await geographyForms.get('personForm')?.setValues(household);
   }, {signal});
   function validateHousehold(form) {
     const id = field(form,'household_id');
@@ -133,12 +156,14 @@ export function createModules(api, staff) {
   $('householdForm').addEventListener('submit', async event => {
     event.preventDefault(); const form = event.currentTarget;
     try {
+      const area = state.areaById.get(field(form,'area_id'));
+      if (!area?.village) throw new Error('Choose an area already created with a village.');
       await post('awari_households', {
-        household_ref:field(form,'household_ref'), village:field(form,'village'),
-        province:field(form,'province'),district:field(form,'district'),
-        llg:field(form,'llg'),ward:field(form,'ward'),created_by:api.session.user.id
+        household_ref:field(form,'household_ref'), village:area.village,
+        province:area.province,district:area.district,
+        llg:area.llg,ward:area.ward,created_by:api.session.user.id
       });
-      form.reset(); scopeForm(form); await households(); msg('householdMessage','Household created.');
+      form.reset(); await households(); msg('householdMessage','Household created from the selected area.');
     } catch (error) { msg('householdMessage',error.message); }
   }, {signal});
 
@@ -284,7 +309,7 @@ export function createModules(api, staff) {
       try{await post('awari_areas',{
         province:field(form,'province'),district:field(form,'district'),
         llg:field(form,'llg'),ward:field(form,'ward'),village:field(form,'village')||null
-      });form.reset();await areas();msg('areaMessage','Area added.');}
+      });form.reset();await areas();await households();msg('areaMessage','Area added.');}
       catch(error){msg('areaMessage',error.message);}
     },{signal});
     async function audit(){

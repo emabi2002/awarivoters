@@ -190,6 +190,11 @@ export async function setupGeography(form) {
 
   return {
     async setValues(values) {
+      const areaPath = Object.fromEntries(levels.map(level => [level, values[level] || '']));
+      if (levels.every(level => areaPath[level])) {
+        addToTree(geography, areaPath);
+        saveCustomItem(areaPath);
+      }
       for (const level of levels) {
         const select = selects[level];
         const parentReady = level === 'province' || !!path[levels[levels.indexOf(level) - 1]];

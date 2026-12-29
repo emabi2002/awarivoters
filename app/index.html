@@ -99,10 +99,9 @@
         <h1>Households</h1><p class="muted">Households group private records by location. They do not establish voting eligibility or preference.</p>
         <form id="householdForm"><div class="grid">
           <label>Household reference *<input name="household_ref" required maxlength="80"></label>
-          <label>Village *<input name="village" required maxlength="120"></label>
-          <label>Province *<select name="province" required></select></label><label>District *<select name="district" required disabled></select></label>
-          <label>LLG *<select name="llg" required disabled></select></label><label>Ward *<select name="ward" required disabled></select></label>
-        </div><button class="primary">Create household</button><p id="householdMessage" class="feedback" role="status"></p></form>
+          <label>Area already created *<select id="householdAreaSelect" name="area_id" required><option value="">Loading created areas…</option></select></label>
+        </div><p id="householdAreaSummary" class="area-summary" aria-live="polite">Choose an area from the Areas module.</p>
+        <button id="createHousehold" class="primary" disabled>Create household</button><p id="householdMessage" class="feedback" role="status"></p></form>
         <div id="householdRows" class="record-list"></div>
       </section>
       <section id="reviews" class="tab card" hidden>
