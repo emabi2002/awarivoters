@@ -216,7 +216,10 @@ $('loginForm').addEventListener('submit', async event => {
     await refreshRecords();
     await modules.load();
   } catch (error) {
-    message('loginMessage', error.message, true);
+    const invalidCredentials = error.status === 400 && /invalid login credentials/i.test(error.message);
+    message('loginMessage', invalidCredentials
+      ? 'Email or password not recognised. Use your assigned Awari administrator account.'
+      : error.message, true);
     await api.signOut().catch(() => {});
     $('workspace').hidden = true;
     $('loginPanel').hidden = false;
