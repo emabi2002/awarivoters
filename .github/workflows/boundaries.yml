@@ -1,0 +1,23 @@
+name: Hela boundaries
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/boundaries.yml']
+permissions: {}
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Inspect public NSO boundaries from UNOSAT
+        shell: python
+        run: |
+          import json,urllib.request,urllib.parse
+          url='https://unosat-geodrr.cern.ch/data/rest/services/Hosted/PNG_Risk_Atlas/FeatureServer/11/query?'
+          params=dict(where="upper(adm1_en) LIKE '%HELA%'",outFields='adm1_en,adm2_en,adm3_en',outSR=4326,geometryPrecision=4,maxAllowableOffset=0.001,f='geojson')
+          result=json.load(urllib.request.urlopen(url+urllib.parse.urlencode(params),timeout=45))
+          if not result.get('features'):raise ValueError(str(result)[:400])
+          for a in result['features']:
+           print('LLG',a['properties'])
+          raw=json.dumps(result['features'],separators=(',',':'),ensure_ascii=True)
+          for i in range(0,len(raw),1500):print('BOUNDARY:'+raw[i:i+1500]+':END')
