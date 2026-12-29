@@ -57,11 +57,12 @@
           </label>
           <label class="choice"><input name="consent_private" type="checkbox" required><span>The person agrees to a record in Awari's private registry and understands that it is separate from official enrolment. *</span></label>
           <label class="choice"><input id="photoConsent" name="consent_photo" type="checkbox"><span>The person separately agrees to a registration photograph for human identity review.</span></label>
-          <label>Registration photo
-            <input id="photoInput" name="photo" type="file" accept="image/jpeg,image/png,image/webp" capture="user" disabled>
+          <label>Photo ID (take with phone camera)
+            <input id="photoInput" name="photo" type="file" accept="image/*" capture="user" disabled>
           </label>
-          <div id="photoBox" class="photo-box" hidden><img id="photoPreview" alt="Selected registration photo"><button id="removePhoto" type="button" class="quiet">Remove photo</button></div>
-          <p class="muted">The selected image is resized before upload. No face recognition is used.</p>
+          <p class="muted">After photo consent, the phone camera opens. The captured photo will appear here before you save.</p>
+          <div id="photoBox" class="photo-box" hidden><img id="photoPreview" alt="Phone camera photo preview"><button id="removePhoto" type="button" class="quiet">Remove photo</button></div>
+          <p class="muted">The photo is resized before upload. No face recognition is used.</p>
           <button id="savePerson" class="primary" type="submit">Save private record</button>
           <button id="saveDraft" type="button">Save encrypted offline draft</button>
           <p id="saveMessage" class="feedback" role="status"></p>
