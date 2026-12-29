@@ -13,6 +13,8 @@ let api;
 let staff;
 let modules;
 let currentPhotoUrl;
+let currentPhotoBlob;
+let cameraStream;
 let recordPhotoUrls = [];
 let editingId = null;
 let vault = null;
@@ -23,17 +25,28 @@ function message(id, value, error = false) {
   $(id).classList.toggle('error', error);
 }
 function clearPreview() {
+  stopCamera();
   if (currentPhotoUrl) URL.revokeObjectURL(currentPhotoUrl);
   currentPhotoUrl = null;
+  currentPhotoBlob = null;
   $('photoPreview').removeAttribute('src');
   $('photoBox').hidden = true;
-  $('photoInput').value = '';
+  $('takePhoto').disabled = true;
+}
+function stopCamera() {
+  if (cameraStream) cameraStream.getTracks().forEach(track => track.stop());
+  cameraStream = null;
+  const video = $('cameraPreview');
+  if (video) video.srcObject = null;
+  if ($('cameraPanel')) $('cameraPanel').hidden = true;
+  if ($('takePhoto')) $('takePhoto').disabled = true;
 }
 function clearRecordPhotos() {
   recordPhotoUrls.forEach(url => URL.revokeObjectURL(url));
   recordPhotoUrls = [];
 }
 function showTab(name) {
+  if (name !== 'register') stopCamera();
   document.querySelectorAll('.tab').forEach(tab => { tab.hidden = tab.id !== name; });
   document.querySelectorAll('[data-tab]').forEach(button => {
     button.classList.toggle('active', button.dataset.tab === name);
@@ -258,28 +271,72 @@ $('signOut').addEventListener('click', async () => {
 });
 document.querySelectorAll('[data-tab]').forEach(button => button.addEventListener('click', () => showTab(button.dataset.tab)));
 $('photoConsent').addEventListener('change', event => {
-  $('photoInput').disabled = !event.target.checked;
+  $('startCamera').disabled = !event.target.checked;
   if (!event.target.checked) clearPreview();
 });
-$('photoInput').addEventListener('change', event => {
-  clearPreviewUrlOnly();
-  const file = event.target.files[0];
-  if (!file) return;
-  if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 8 * 1024 * 1024) {
-    clearPreview();
-    message('saveMessage', 'Choose a JPEG, PNG or WebP photo smaller than 8 MB.', true);
+$('startCamera').addEventListener('click', async () => {
+  if (!$('photoConsent').checked) {
+    message('saveMessage', 'Ask for separate photo permission before opening the camera.', true);
     return;
   }
-  currentPhotoUrl = URL.createObjectURL(file);
+  if (!navigator.mediaDevices?.getUserMedia) {
+    message('saveMessage', 'This browser cannot access a camera. Open Awari in a current browser over HTTPS.', true);
+    return;
+  }
+  try {
+    stopCamera();
+    cameraStream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: { facingMode: { ideal: 'user' }, width: { ideal: 1280 }, height: { ideal: 960 } }
+    });
+    const video = $('cameraPreview');
+    video.srcObject = cameraStream;
+    $('cameraPanel').hidden = false;
+    await video.play();
+    $('takePhoto').disabled = false;
+    message('saveMessage', 'Camera is ready. Position the person and take the photo.');
+  } catch (error) {
+    stopCamera();
+    const detail = error.name === 'NotAllowedError'
+      ? 'Allow camera access in the browser to take a Photo ID.'
+      : error.name === 'NotFoundError'
+        ? 'No camera was found on this device.'
+        : `Could not open the camera: ${error.message}`;
+    message('saveMessage', detail, true);
+  }
+});
+$('takePhoto').addEventListener('click', async () => {
+  const video = $('cameraPreview');
+  if (!cameraStream || !video.videoWidth || !video.videoHeight) {
+    message('saveMessage', 'Wait for the live camera picture, then try again.', true);
+    return;
+  }
+  const canvas = document.createElement('canvas');
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+  const photo = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.9));
+  if (!photo) {
+    message('saveMessage', 'The camera photo could not be captured. Try again.', true);
+    return;
+  }
+  if (currentPhotoUrl) URL.revokeObjectURL(currentPhotoUrl);
+  currentPhotoBlob = photo;
+  currentPhotoUrl = URL.createObjectURL(photo);
   $('photoPreview').src = currentPhotoUrl;
   $('photoBox').hidden = false;
+  stopCamera();
+  message('saveMessage', 'Photo captured. Review it below or retake it before saving.');
 });
-function clearPreviewUrlOnly() {
+$('closeCamera').addEventListener('click', stopCamera);
+$('retakePhoto').addEventListener('click', () => {
   if (currentPhotoUrl) URL.revokeObjectURL(currentPhotoUrl);
   currentPhotoUrl = null;
+  currentPhotoBlob = null;
   $('photoPreview').removeAttribute('src');
   $('photoBox').hidden = true;
-}
+  $('startCamera').click();
+});
 $('removePhoto').addEventListener('click', clearPreview);
 
 $('personForm').addEventListener('submit', async event => {
@@ -291,9 +348,8 @@ $('personForm').addEventListener('submit', async event => {
   try {
     if (!form.reportValidity()) return;
     modules?.validateHousehold(form);
-    const file = $('photoInput').files[0];
-    if (file && !$('photoConsent').checked) throw new Error('Ask for separate photo permission first.');
-    const photo = file ? await preparePhoto(file) : null;
+    if (currentPhotoBlob && !$('photoConsent').checked) throw new Error('Ask for separate photo permission first.');
+    const photo = currentPhotoBlob ? await preparePhoto(currentPhotoBlob) : null;
     const person = collectPerson(form, photo);
     const existing = await api.duplicateCandidates(person);
     if (existing.length) {
@@ -310,7 +366,7 @@ $('personForm').addEventListener('submit', async event => {
     }
     clearPreview();
     form.reset();
-    $('photoInput').disabled = true;
+    $('startCamera').disabled = true;
     applyScope();
     await refreshRecords();
     await modules?.counts();
@@ -347,9 +403,8 @@ $('saveDraft').addEventListener('click', async () => {
     if (!vault) throw new Error('Unlock local drafts first.');
     if (!form.reportValidity()) return;
     modules?.validateHousehold(form);
-    const file = $('photoInput').files[0];
-    if (file && !$('photoConsent').checked) throw new Error('Ask for separate photo permission first.');
-    const photo = file ? await preparePhoto(file) : null;
+    if (currentPhotoBlob && !$('photoConsent').checked) throw new Error('Ask for separate photo permission first.');
+    const photo = currentPhotoBlob ? await preparePhoto(currentPhotoBlob) : null;
     const id = crypto.randomUUID();
     await vault.save({
       id, userId: api.session.user.id, savedAt: new Date().toISOString(),
@@ -357,7 +412,7 @@ $('saveDraft').addEventListener('click', async () => {
       photoBase64: photo ? await blobBase64(photo) : null,
       photoObjectId: photo ? 'registration' : null
     });
-    clearPreview(); form.reset(); $('photoInput').disabled = true; applyScope();
+    clearPreview(); form.reset(); $('startCamera').disabled = true; applyScope();
     await renderDrafts();
     message('saveMessage', `Encrypted draft ${id} saved on this device. It is not yet on the server.`);
   } catch (error) { message('saveMessage', error.message, true); }

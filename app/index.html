@@ -57,11 +57,14 @@
           </label>
           <label class="choice"><input name="consent_private" type="checkbox" required><span>The person agrees to a record in Awari's private registry and understands that it is separate from official enrolment. *</span></label>
           <label class="choice"><input id="photoConsent" name="consent_photo" type="checkbox"><span>The person separately agrees to a registration photograph for human identity review.</span></label>
-          <label>Photo ID (take with phone camera)
-            <input id="photoInput" name="photo" type="file" accept="image/*" capture="user" disabled>
-          </label>
-          <p class="muted">After photo consent, the phone camera opens. The captured photo will appear here before you save.</p>
-          <div id="photoBox" class="photo-box" hidden><img id="photoPreview" alt="Phone camera photo preview"><button id="removePhoto" type="button" class="quiet">Remove photo</button></div>
+          <label>Photo ID (take with device camera)</label>
+          <p class="muted">After photo consent, open the camera here. This works with the camera on a phone or laptop.</p>
+          <button id="startCamera" type="button" disabled>Open camera</button>
+          <div id="cameraPanel" class="camera-panel" hidden>
+            <video id="cameraPreview" autoplay playsinline muted aria-label="Live camera preview"></video>
+            <div class="camera-actions"><button id="takePhoto" class="primary" type="button" disabled>Take photo</button><button id="closeCamera" type="button">Close camera</button></div>
+          </div>
+          <div id="photoBox" class="photo-box" hidden><img id="photoPreview" alt="Captured Photo ID preview"><button id="retakePhoto" type="button">Retake photo</button><button id="removePhoto" type="button" class="quiet">Remove photo</button></div>
           <p class="muted">The photo is resized before upload. No face recognition is used.</p>
           <button id="savePerson" class="primary" type="submit">Save private record</button>
           <button id="saveDraft" type="button">Save encrypted offline draft</button>
