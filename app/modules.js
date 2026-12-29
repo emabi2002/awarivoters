@@ -120,7 +120,7 @@ export function createModules(api, staff, geographyForms = new Map()) {
       const card = text('div', label); card.className = 'record'; container.append(card);
       picker.add(new Option(label,row.id));
     }
-    if (!rows.length) container.textContent = 'No households recorded.';
+    if (!rows.length) container.textContent = 'No household / family unit records yet.';
   }
   $('householdAreaSelect').addEventListener('change', event => {
     const area = state.areaById.get(event.target.value);
@@ -129,7 +129,7 @@ export function createModules(api, staff, geographyForms = new Map()) {
       ? 'Choose an area from the Areas module.'
       : !area.village
         ? 'This area has no village recorded. Create an area with a village before using it for a household.'
-        : `${area.village} • Ward ${area.ward} • ${area.llg} • ${area.district} • ${area.province}`;
+      : `${area.village} • Ward ${area.ward} • ${area.llg} • ${area.district} • ${area.province}`;
   }, {signal});
   $('householdSelect').addEventListener('change', async event => {
     const household = state.householdById.get(event.target.value);
@@ -147,7 +147,7 @@ export function createModules(api, staff, geographyForms = new Map()) {
     const person = Object.fromEntries(['household_ref','province','district','llg','ward','village']
       .map(key => [key,field(form,key)]));
     if (!householdMatches(person,household)) {
-      throw new Error('The selected household does not match the reference and location. Choose the household again or clear the selection.');
+      throw new Error('The selected household / family unit does not match the reference and location. Choose it again or clear the selection.');
     }
   }
   $('householdLookupButton').addEventListener('click',()=>{
@@ -163,7 +163,7 @@ export function createModules(api, staff, geographyForms = new Map()) {
         province:area.province,district:area.district,
         llg:area.llg,ward:area.ward,created_by:api.session.user.id
       });
-      form.reset(); await households(); msg('householdMessage','Household created from the selected area.');
+      form.reset(); await households(); msg('householdMessage','Household / family unit created from the selected area.');
     } catch (error) { msg('householdMessage',error.message); }
   }, {signal});
 

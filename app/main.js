@@ -140,7 +140,7 @@ async function refreshRecords(name = '') {
     const area = document.createElement('small');
     area.textContent = `${row.village}, ${row.ward}, ${row.llg}, ${row.district}, ${row.province}`;
     const ref = document.createElement('small');
-    ref.textContent = `Awari ID: ${row.id} • Household: ${row.household_ref || 'not recorded'}`;
+    ref.textContent = `Awari ID: ${row.id} • Household / family unit: ${row.household_ref || 'not recorded'}`;
     const roll = document.createElement('small');
     roll.textContent = `Official roll assistance: ${row.roll_assistance.replaceAll('_', ' ')}`;
     detail.append(title, area, ref, roll);
