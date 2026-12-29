@@ -1,0 +1,25 @@
+name: Awari Android
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android.yml']
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash android/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AwariVoters-Android
+          path: |
+            AwariVoters.apk
+            AwariVoters.apk.sha256
+          if-no-files-found: error
+          retention-days: 14
