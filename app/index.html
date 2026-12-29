@@ -39,10 +39,10 @@
           <div class="grid">
             <label>Full name *<input name="full_name" required minlength="2" maxlength="160" autocomplete="off"></label>
             <label>Phone (optional)<input name="phone" type="tel" maxlength="35" autocomplete="off"></label>
-            <label>Province *<input name="province" required maxlength="100"></label>
-            <label>District *<input name="district" required maxlength="100"></label>
-            <label>LLG *<input name="llg" required maxlength="100"></label>
-            <label>Ward *<input name="ward" required maxlength="100"></label>
+            <label>Province *<select name="province" required></select></label>
+            <label>District *<select name="district" required disabled></select></label>
+            <label>LLG *<select name="llg" required disabled></select></label>
+            <label>Ward *<select name="ward" required disabled></select></label>
             <label>Village or settlement *<input name="village" required maxlength="120"></label>
             <label>Household reference (optional)<input name="household_ref" maxlength="80"></label>
           </div>
@@ -96,8 +96,8 @@
         <form id="householdForm"><div class="grid">
           <label>Household reference *<input name="household_ref" required maxlength="80"></label>
           <label>Village *<input name="village" required maxlength="120"></label>
-          <label>Province *<input name="province" required></label><label>District *<input name="district" required></label>
-          <label>LLG *<input name="llg" required></label><label>Ward *<input name="ward" required></label>
+          <label>Province *<select name="province" required></select></label><label>District *<select name="district" required disabled></select></label>
+          <label>LLG *<select name="llg" required disabled></select></label><label>Ward *<select name="ward" required disabled></select></label>
         </div><button class="primary">Create household</button><p id="householdMessage" class="feedback" role="status"></p></form>
         <div id="householdRows" class="record-list"></div>
       </section>
@@ -125,7 +125,7 @@
       </section>
       <section id="areas" class="tab card" hidden>
         <h1>Geographic reference</h1><p class="muted">Use verified spellings and boundaries before registering real people.</p>
-        <form id="areaForm"><div class="grid"><label>Province *<input name="province" required></label><label>District *<input name="district" required></label><label>LLG *<input name="llg" required></label><label>Ward *<input name="ward" required></label><label>Village (optional)<input name="village"></label></div>
+        <form id="areaForm"><div class="grid"><label>Province *<select name="province" required></select></label><label>District *<select name="district" required disabled></select></label><label>LLG *<select name="llg" required disabled></select></label><label>Ward *<select name="ward" required disabled></select></label><label>Village (optional)<input name="village"></label></div>
         <button class="primary">Add area</button><p id="areaMessage" class="feedback" role="status"></p></form><div id="areaRows"></div>
       </section>
       <section id="audit" class="tab card" hidden><h1>Audit history</h1><p class="muted">Recent record and review events, visible only to administrators.</p><div id="auditRows"></div></section>
@@ -136,8 +136,8 @@
       <dialog id="editDialog" class="card">
         <form id="editForm"><h2>Correct private record</h2><p class="muted">Corrections are logged. This does not update the official roll.</p>
           <div class="grid"><label>Name *<input name="full_name" required></label><label>Phone<input name="phone"></label>
-          <label>Province *<input name="province" required></label><label>District *<input name="district" required></label>
-          <label>LLG *<input name="llg" required></label><label>Ward *<input name="ward" required></label>
+          <label>Province *<select name="province" required></select></label><label>District *<select name="district" required disabled></select></label>
+          <label>LLG *<select name="llg" required disabled></select></label><label>Ward *<select name="ward" required disabled></select></label>
           <label>Village *<input name="village" required></label><label>Household reference<input name="household_ref"></label></div>
           <label>Official roll assistance<select name="roll_assistance"><option value="not_checked">Not checked</option><option value="refer_official_check">Refer to PNGEC process</option><option value="person_reports_enrolled">Person reports enrolled</option></select></label>
           <p id="editMessage" class="feedback" role="status"></p>

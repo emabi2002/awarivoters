@@ -2,6 +2,7 @@ import { config } from './config.js';
 import { AwariApi, preparePhoto } from './api.js';
 import { createModules } from './modules.js';
 import { DraftVault } from './drafts.js';
+import { setupGeographyForms } from './geography.js';
 
 if ('serviceWorker' in navigator) {
   addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {}));
@@ -15,6 +16,7 @@ let currentPhotoUrl;
 let recordPhotoUrls = [];
 let editingId = null;
 let vault = null;
+let geographyForms = new Map();
 
 function message(id, value, error = false) {
   $(id).textContent = value;
@@ -96,8 +98,8 @@ function applyScope() {
   for (const key of area) {
     const input = form.elements.namedItem(key);
     input.value = '';
-    input.readOnly = false;
   }
+  form.elements.namedItem('province').dispatchEvent(new Event('change'));
   $('staffLabel').textContent = 'Administrator • single-user test phase';
 }
 async function refreshRecords(name = '') {
@@ -167,12 +169,13 @@ async function refreshRecords(name = '') {
       const edit = document.createElement('button');
       edit.type = 'button';
       edit.textContent = 'Correct record';
-      edit.addEventListener('click', () => {
+      edit.addEventListener('click', async () => {
         editingId = row.id;
         const form = $('editForm');
-        for (const name of ['full_name','phone','province','district','llg','ward','village','household_ref','roll_assistance']) {
+        for (const name of ['full_name','phone','village','household_ref','roll_assistance']) {
           form.elements.namedItem(name).value = row[name] || '';
         }
+        await geographyForms.get('editForm').setValues(row);
         message('editMessage', '');
         $('editDialog').showModal();
       });
@@ -208,6 +211,9 @@ $('loginForm').addEventListener('submit', async event => {
     form.reset();
     staff = await api.staff();
     if (!staff?.active || staff.role !== 'admin') throw new Error('Only the assigned Awari administrator can sign in during this test phase.');
+    geographyForms = new Map(await setupGeographyForms([
+      $('personForm'), $('householdForm'), $('areaForm'), $('editForm')
+    ]));
     modules = createModules(api, staff);
     applyScope();
     $('loginPanel').hidden = true;
@@ -312,7 +318,6 @@ $('personForm').addEventListener('submit', async event => {
     message('recordMessage', photoFailure
       ? `Record ${id} saved, but the photo needs review: ${photoFailure}`
       : `Private Awari record ${id} saved. This is not official electoral enrolment.`, !!photoFailure);
-    if (photoFailure) window.alert(`Record saved, but photo attachment failed. Reference: ${id}`);
   } catch (error) {
     message('saveMessage', error.message, true);
   } finally { button.disabled = false; }

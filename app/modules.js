@@ -295,10 +295,7 @@ export function createModules(api, staff) {
     audit().catch(error=>{$('auditRows').textContent=error.message;});
   }
   const load=async()=>{
-    const results=await Promise.allSettled([households(),counts(),snapshots(),reviews()]);
-    const failures=results.filter(result=>result.status==='rejected');
-    if(failures.length) $('staffLabel').textContent +=
-      ` • ${failures.length} module(s) could not load: ${failures[0].reason.message}`;
+    await Promise.allSettled([households(),counts(),snapshots(),reviews()]);
   };
   return {load,households,counts,snapshots,reviews,validateHousehold,dispose:()=>controller.abort()};
 }
