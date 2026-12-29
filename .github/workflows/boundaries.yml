@@ -9,12 +9,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     steps:
-      - name: Inspect public NSO boundaries from UNOSAT
+      - name: Inspect public NSO boundaries from ArcGIS
         shell: python
         run: |
           import json,urllib.request,urllib.parse
-          url='https://unosat-geodrr.cern.ch/data/rest/services/Hosted/PNG_Risk_Atlas/FeatureServer/11/query?'
-          params=dict(where="upper(adm1_en) LIKE '%HELA%'",outFields='adm1_en,adm2_en,adm3_en',outSR=4326,geometryPrecision=4,maxAllowableOffset=0.001,f='geojson')
+          url='https://services6.arcgis.com/C0HVLQJI37vYnazu/ArcGIS/rest/services/PNG_adm3_pop/FeatureServer/0/query?'
+          params=dict(where="upper(ADM1_EN) LIKE '%HELA%'",outFields='ADM1_EN,ADM2_EN,ADM3_EN',outSR=4326,geometryPrecision=4,maxAllowableOffset=0.001,f='geojson')
           result=json.load(urllib.request.urlopen(url+urllib.parse.urlencode(params),timeout=45))
           if not result.get('features'):raise ValueError(str(result)[:400])
           for a in result['features']:
