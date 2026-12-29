@@ -12,10 +12,16 @@ export class AwariApi {
   async raw(path, options = {}) {
     const headers = { apikey: this.key, ...options.headers };
     const controller=new AbortController();
-    const timer=setTimeout(()=>controller.abort(),60000);
+    const timeout=path.startsWith('/rest/v1/awari_staff?')?12000:60000;
+    const timer=setTimeout(()=>controller.abort(),timeout);
     let response;
-    try { response=await this.fetcher(this.url+path,{...options,headers,signal:controller.signal}); }
-    finally { clearTimeout(timer); }
+    try {
+      response=await this.fetcher(this.url+path,{...options,headers,signal:controller.signal});
+      // Keep the deadline active if signal drops after headers but before the body.
+      if(response.body && typeof response.arrayBuffer==='function'){
+        response=new Response(await response.arrayBuffer(),{status:response.status,headers:response.headers});
+      }
+    } finally { clearTimeout(timer); }
     if (!response.ok) {
       let detail = '';
       try {

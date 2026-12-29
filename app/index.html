@@ -15,34 +15,38 @@
 <body>
   <header>
     <div class="brand"><img src="../assets/awari-portrait-transparent.png" alt=""><div><strong>Awari Voters Registration</strong><small>Private field registry</small></div></div>
-    <div><button id="signOut" class="quiet" hidden>Sign out</button></div>
+    <div><button id="lock" class="quiet" hidden>Lock</button> <button id="signOut" class="quiet" hidden>Sign out</button></div>
   </header>
   <div class="shell">
     <section id="loginPanel" class="card login">
-      <h1>Administrator sign in</h1>
-      <p class="muted">This test phase is limited to the existing Awari administrator account.</p>
+      <h1>Awari Voters</h1>
       <form id="loginForm">
-        <label>Email<input name="email" type="email" required autocomplete="username"></label>
-        <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
-        <button class="primary" type="submit">Sign in</button>
+        <div id="enrol">
+          <p>Set up this trusted device with internet access. Your device passphrase protects registrations and the saved sign-in. Keep it separate from your password.</p>
+          <label>Email<input name="email" type="email" required autocomplete="username"></label>
+          <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+        </div>
+        <label>Device passphrase (12 or more characters)<input id="localKey" type="password" minlength="12" required autocomplete="off"></label>
+        <button id="enter" class="primary" type="submit">Set up device</button>
       </form>
-      <details><summary>Work offline</summary>
-<p>First sign in online and unlock Offline drafts on this device. To return without internet, use your local passphrase.</p>
-<form id="localLogin"><label>Local passphrase<input type="password" id="localKey" required minlength="12" autocomplete="off"></label><button>Open offline workspace</button></form></details>
-<p id="loginMessage" class="feedback" role="status"></p>
+      <p id="loginMessage" class="feedback" role="status"></p>
     </section>
 
     <div id="workspace" hidden>
-      <p id="network" role="status"></p><div id="transfer" role="status" aria-live="polite"></div><nav class="tabs" aria-label="Workspace"><button data-tab="summary" class="active">Dashboard</button><button data-tab="register">Register</button><button data-tab="drafts">Offline drafts</button><button data-tab="records">Records</button><button data-tab="households">Household / Family Units</button><button data-tab="monitor">Desktop monitor</button><button data-tab="reviews">Review cases</button><button data-tab="roll">Common roll (later)</button><button data-tab="areas" data-admin hidden>Areas</button><button data-tab="audit" data-admin hidden>Audit</button><button data-tab="future">Future biometrics</button></nav>
+      <p id="network" role="status"></p><div id="transfer" role="status" aria-live="polite"></div><form id="renew" hidden class="card"><p>Sign in to resume transfers. You can keep registering while waiting for coverage.</p>
+<label>Email<input type="email" name="email" required autocomplete="username"></label>
+<label>Password<input type="password" name="password" required autocomplete="current-password"></label>
+<button type="submit">Resume transfers</button><p id="renewError" role="alert"></p></form>
+<nav class="tabs" aria-label="Workspace"><button data-tab="summary" class="active">Dashboard</button><button data-tab="register">Register</button><button data-tab="drafts">Transfers</button><button data-tab="records">Records</button><button data-tab="households">Household / Family Units</button><button data-tab="monitor">Desktop monitor</button><button data-tab="reviews">Review cases</button><button data-tab="roll">Common roll (later)</button><button data-tab="areas" data-admin hidden>Areas</button><button data-tab="audit" data-admin hidden>Audit</button><button data-tab="future">Future biometrics</button></nav>
       <p id="staffLabel" class="muted"></p>
       <section id="summary" class="tab card">
 <h1>Registrations by LLG</h1>
-<div class="metrics"><div><strong id="totalServer">...</strong><span>Registered on server</span></div><div><strong id="totalLocal">Locked</strong><span>Drafts on this device</span></div><div><strong id="totalLLG">...</strong><span>LLGs with registrations</span></div></div>
+<div class="metrics"><div><strong id="totalServer">...</strong><span>Registered on server</span></div><div><strong id="totalLocal">Locked</strong><span>Pending on device</span></div><div><strong id="totalLLG">...</strong><span>LLGs with registrations</span></div></div>
 <p id="asOf" role="status"></p>
-<button id="reloadSummary">Refresh totals</button> <button id="openQueue">Offline drafts</button>
+<button id="reloadSummary">Refresh totals</button> <button id="openQueue">Transfers</button>
 <label>Filter by province, district or LLG<input id="filterArea" type="search"></label>
-<table id="areaCounts"><thead><tr><th>LLG / District / Province</th><th>Registered</th><th>Drafts</th></tr></thead><tbody id="areaRows"></tbody></table>
-<p class="muted">Totals cover all locations you can access. Drafts are separate. A record awaiting photo sync may appear in both columns.</p></section>
+<table id="areaCounts"><thead><tr><th>LLG / District / Province</th><th>Registered</th><th>Pending</th></tr></thead><tbody id="areaRows"></tbody></table>
+<p class="muted">Totals cover all locations you can access. Pending transfers are separate. A record awaiting photo sync may appear in both columns.</p></section>
 <section id="register" class="tab card" hidden>
         <h1>New private registration</h1>
         <p class="muted">Explain the purpose and request separate permission before taking a registration photo. Photo capture is optional.</p>
@@ -77,17 +81,14 @@
           </div>
           <div id="photoBox" class="photo-box" hidden><img id="photoPreview" alt="Captured Photo ID preview"><button id="retakePhoto" type="button">Retake photo</button><button id="removePhoto" type="button" class="quiet">Remove photo</button></div>
           <p class="muted">The photo is resized before upload. No face recognition is used.</p>
-          <button id="savePerson" class="primary" type="submit">Save private record</button>
-          <button id="saveDraft" type="button">Queue for automatic sync</button>
+          <button id="savePerson" class="primary" type="submit">Save registration</button>
+          
           <p id="saveMessage" class="feedback" role="status"></p>
         </form>
       </section>
       <section id="drafts" class="tab card" hidden>
-        <h1>Encrypted offline drafts</h1>
-        <p class="muted">Unlock local drafts with a separate passphrase of at least 12 characters. The passphrase is never sent to Awari. If it is forgotten, those drafts cannot be recovered. After setup, use Work offline to reopen the app. Keep Awari open and unlocked for automatic transfers. Signing out removes saved sync access. Clearing app data or uninstalling erases local drafts.</p>
-        <label>Local draft passphrase<input id="draftPassphrase" type="password" autocomplete="off"></label>
-        <label class="choice"><input id="rememberSync" type="checkbox"><span>Allow automatic sync after reopening with my passphrase. Save this session’s renewal token encrypted on this trusted device.</span></label>
-        <button id="unlockDrafts" type="button">Unlock on this device</button>
+        <h1>Pending transfers</h1>
+        <p>Awari saves on this device first and retries automatically while open. Check pending transfers before clearing data or uninstalling. Signing out removes saved access to the server.</p>
         <button id="syncDrafts" type="button" disabled>Sync now / review duplicates</button>
         <p id="draftMessage" class="feedback" role="status"></p><div id="draftRows"></div>
       </section>

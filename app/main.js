@@ -220,71 +220,81 @@ async function refreshRecords(name = '') {
 try { api = new AwariApi(config); }
 catch (error) { message('loginMessage', error.message, true); $('loginForm').querySelector('button').disabled = true; }
 
-$('loginForm').addEventListener('submit', async event => {
+const deviceUser=localStorage.getItem('awari.offline.user');
+if(deviceUser){
+  $('enrol').hidden=true;
+  $('enrol').querySelectorAll('input').forEach(input=>input.disabled=true);
+  $('enter').textContent='Unlock Awari';
+}
+async function authenticate(form,expected){
+  const client=new AwariApi(config);
+  const user=await client.signIn(field(form,'email'),field(form,'password'));
+  const record=await client.staff();
+  if((expected && user.id!==expected) || !record?.active || record.role!=='admin' || record.user_id!==user.id){
+    await client.signOut().catch(()=>{});
+    throw Error('Use the assigned administrator account for this device.');
+  }
+  api=client;
+  return user.id;
+}
+$('loginForm').addEventListener('submit',async event=>{
   event.preventDefault();
-  const form = event.currentTarget;
-  const button = form.querySelector('button');
-  button.disabled = true;
-  message('loginMessage', 'Signing in…');
-  try {
-    await api.signIn(field(form, 'email'), field(form, 'password'));
-    form.reset();
-    staff = await api.staff();
-    if (!staff?.active || staff.role !== 'admin') throw new Error('Only the assigned Awari administrator can sign in during this test phase.');
-    geographyForms = new Map(await setupGeographyForms([
-      $('personForm'), $('areaForm'), $('editForm')
-    ]));
-    modules = createModules(api, staff, geographyForms);
-    applyScope();
-    $('loginPanel').hidden = true;
-    $('workspace').hidden = false;
-    $('signOut').hidden = false;
-    await refreshRecords();
-    await modules.load();
-    paint(); showTab('summary'); connection(); refreshSummary();
-  } catch (error) {
-    const invalidCredentials = error.status === 400 && /invalid login credentials/i.test(error.message);
-    message('loginMessage', invalidCredentials
-      ? 'Email or password not recognised. Use your assigned Awari administrator account.'
-      : error.message, true);
-    await api.signOut().catch(() => {});
-    $('workspace').hidden = true;
-    $('loginPanel').hidden = false;
-    $('signOut').hidden = true;
-    clearRecordPhotos();
-    modules?.dispose();
-    modules = null;
-    vault?.lock(); vault = null;
-  } finally { button.disabled = false; }
+  const form=event.currentTarget;
+  $('enter').disabled=true;
+  try{
+    const uid=deviceUser || await authenticate(form);
+    const owner=await DraftVault.unlock(uid,$('localKey').value,!!deviceUser);
+    if(!deviceUser){
+      await owner.resumeToken(api.session.refresh_token);
+      localStorage.setItem('awari.offline.user',uid);
+      navigator.storage?.persist?.().catch(()=>{});
+    }else{
+      const token=await owner.resumeToken();
+      api.session=token?{user:{id:uid},refresh_token:token,expires_at_ms:0}:null;
+    }
+    api.onRenew=next=>owner.resumeToken(next.refresh_token);
+    geographyForms=new Map(await setupGeographyForms([$('personForm'),$('areaForm'),$('editForm')]));
+    vault=owner;
+    summary=await vault.snapshot().catch(()=>null);
+    await renderDrafts();
+    applyScope();form.reset();
+    $('loginPanel').hidden=true;$('workspace').hidden=false;
+    $('lock').hidden=false;$('signOut').hidden=false;
+    $('renew').hidden=!!api.session;
+    showTab('summary');connection();schedule(100);
+  }catch(e){
+    vault?.lock();vault=null;
+    message('loginMessage',e.message,true);
+  }finally{$('enter').disabled=false;}
 });
-
-$('signOut').addEventListener('click', async () => {
+$('renew').onsubmit=async event=>{
+  event.preventDefault();
+  const form=event.currentTarget;
+  const btn=form.querySelector('button');btn.disabled=true;
+  try{
+    await authenticate(form,vault.userId);
+    const owner=vault;
+    api.onRenew=next=>owner.resumeToken(next.refresh_token);
+    await api.onRenew(api.session);
+    form.reset();form.hidden=true;failures=0;
+    modules?.dispose();modules=null;staff=null;
+    schedule(100);
+  }catch(e){message('renewError',e.message,true);}
+  finally{btn.disabled=false;}
+};
+function lockDevice(){
+  clearTimeout(retryTimer);clearPreview();clearRecordPhotos();
+  vault?.lock();vault=null;
+  $('workspace').hidden=true;location.reload();
+}
+$('lock').onclick=lockDevice;
+$('signOut').onclick=async()=>{
   clearTimeout(retryTimer);
   api.onRenew=null;
-  if(vault) await vault.resumeToken(null);
-  if(localOnly){vault?.lock();api.session=null;location.reload();return;}
-  $('transfer').textContent=''; $('rememberSync').checked=false;
-  summary=null; pendingAreas=null; revision++;
-  $('draftRows').replaceChildren(); $('areaRows').replaceChildren();
-  $('filterArea').value=''; $('staffLabel').textContent='';
-  if ($('editDialog').open) $('editDialog').close();
-  clearPreview();
-  clearRecordPhotos();
-  modules?.dispose();
-  modules = null;
-  vault?.lock(); vault = null;
-  $('draftPassphrase').value = '';
-  $('syncDrafts').disabled = true;
-  $('recordRows').replaceChildren();
-  $('personForm').reset();
-  $('workspace').hidden = true;
-  $('loginPanel').hidden = false;
-  $('signOut').hidden = true;
-  staff = null;
-  try { await api.signOut(); }
-  catch { /* Local session is cleared by signOut even on network error. */ }
-  message('loginMessage', 'Signed out.');
-});
+  await vault.resumeToken(null);
+  if(navigator.onLine && api.session?.access_token)api.signOut().catch(()=>{});
+  lockDevice();
+};
 document.querySelectorAll('[data-tab]').forEach(button => button.addEventListener('click', () => showTab(button.dataset.tab)));
 $('photoConsent').addEventListener('change', event => {
   $('startCamera').disabled = !event.target.checked;
@@ -355,47 +365,6 @@ $('retakePhoto').addEventListener('click', () => {
 });
 $('removePhoto').addEventListener('click', clearPreview);
 
-$('personForm').addEventListener('submit', async event => {
-  event.preventDefault();
-  const form = event.currentTarget;
-  if($('saveDraft').disabled)return;
-  if(vault || localOnly || !navigator.onLine){ $('saveDraft').click(); return; }
-  const button = $('savePerson');
-  button.disabled = true;
-  message('saveMessage', 'Checking and saving…');
-  try {
-    if (!form.reportValidity()) return;
-    modules?.validateHousehold(form);
-    if (currentPhotoBlob && !$('photoConsent').checked) throw new Error('Ask for separate photo permission first.');
-    const photo = currentPhotoBlob ? await preparePhoto(currentPhotoBlob) : null;
-    const person = collectPerson(form, photo);
-    const existing = await api.duplicateCandidates(person);
-    if (existing.length) {
-      if (!window.confirm(`${existing.length}${existing.length === 20 ? '+' : ''} possible same-name record(s) in this ward. Review Records before saving another. Continue?`)) {
-        message('saveMessage', 'Possible duplicate. Open Records to review.');
-        return;
-      }
-    }
-    const id = await api.createPerson(person);
-    let photoFailure = '';
-    if (photo) {
-      try { await api.uploadPhoto(id, photo); }
-      catch (error) { photoFailure = error.message; }
-    }
-    clearPreview();
-    form.reset();
-    $('startCamera').disabled = true;
-    applyScope();
-    await refreshRecords();
-    await modules?.counts(); refreshSummary();
-    showTab('records');
-    message('recordMessage', photoFailure
-      ? `Record ${id} saved, but the photo needs review: ${photoFailure}`
-      : `Private Awari record ${id} saved. This is not official electoral enrolment.`, !!photoFailure);
-  } catch (error) {
-    message('saveMessage', error.message, true);
-  } finally { button.disabled = false; }
-});
 $('searchButton').addEventListener('click', () => refreshRecords($('nameSearch').value).catch(error => {
   $('recordRows').textContent = error.message;
 }));
@@ -404,28 +373,12 @@ $('recentButton').addEventListener('click', () => {
   refreshRecords().catch(error => { $('recordRows').textContent = error.message; });
 });
 window.addEventListener('pagehide', () => { clearPreview(); clearRecordPhotos(); });
-$('unlockDrafts').addEventListener('click', async () => {
-  const input = $('draftPassphrase');
-  try {
-    vault = await DraftVault.unlock(api.session.user.id, input.value);
-    input.value = '';
-    localStorage.setItem('awari.offline.user',vault.userId);
-    await configureResume($('rememberSync').checked);
-    if(summary) await vault.snapshot(summary);
-    else summary=await vault.snapshot();
-    connection();
-    await renderDrafts();
-    message('draftMessage','Local storage ready. Keep Awari open to sync automatically.');
-    schedule(100);
-  } catch (error) { message('draftMessage', error.message, true); }
-  finally { input.value = ''; }
-});
-$('saveDraft').addEventListener('click', async () => {
-  const form = $('personForm');
-  try {
-    if ($('savePerson').disabled)return;
-    if (!vault) throw new Error('Open Offline drafts and unlock with your local passphrase first. Return to Register to save this form.');
-    $('saveDraft').disabled=true;
+$('personForm').addEventListener('submit', async event=>{
+  event.preventDefault();
+  const form=event.currentTarget;
+  if($('savePerson').disabled || !vault)return;
+  $('savePerson').disabled=true;
+  try{
     if (!form.reportValidity()) return;
     modules?.validateHousehold(form);
     if (currentPhotoBlob && !$('photoConsent').checked) throw new Error('Ask for separate photo permission first.');
@@ -438,11 +391,11 @@ $('saveDraft').addEventListener('click', async () => {
       photoObjectId: photo ? 'registration' : null
     });
     clearPreview(); form.reset(); $('startCamera').disabled = true; applyScope();
-    await renderDrafts();
+    message('saveMessage','Registration saved on this device.');
     schedule(100);
-    message('saveMessage', `Saved on this device. Check the transfer status above for server confirmation.`);
+    await renderDrafts().catch(()=>statusLine('Registration saved. Reopen Awari to check transfers.'));
   } catch (error) { message('saveMessage', error.message, true); }
-  finally { $('saveDraft').disabled=false; }
+  finally { $('savePerson').disabled=false; }
 });
 $('syncDrafts').onclick=()=>drain(true);
 $('cancelEdit').addEventListener('click', () => $('editDialog').close());
@@ -468,7 +421,7 @@ $('editForm').addEventListener('submit', async event => {
   } catch (error) { message('editMessage',error.message,true); }
 });
 
-let localOnly=false, summary=null, pendingAreas=null, revision=0, syncing=false;
+let reachable=false, summary=null, pendingAreas=null, revision=0, syncing=false;
 const sum=groups=>Object.values(groups).reduce((n,g)=>n+g.count,0);
 function paint(){
   const online=summary?.groups||{}, local=pendingAreas||{};
@@ -494,19 +447,12 @@ function paint(){
   }
 }
 function connection(){
-  const live=!localOnly && navigator.onLine;
-  $('network').textContent=localOnly?(navigator.onLine?'Local workspace • Server access limited to synchronisation and totals.':'Offline workspace • Save encrypted drafts on this device.'):
-    live?'Online mode • Unlock Offline drafts for automatic transfers.':'Offline • Unlock Offline drafts before saving. Server features require internet.';
+  const live=reachable && navigator.onLine && !!api.session;
+  $('network').textContent=live?'Connected • Automatic sync active':'Saving on this device • Transfers resume when connected';
   $('network').classList.toggle('connected',live);
   $('syncDrafts').disabled=!navigator.onLine || !vault || !api.session || syncing;
-  $('unlockDrafts').disabled=!!vault;
-  $('rememberSync').disabled=!!vault;
   $('reloadSummary').disabled=!live;
-  $('savePerson').textContent=vault?'Save on device & auto-sync':live?'Save private record':'Save encrypted offline draft';
-  $('saveDraft').hidden=!!vault || !live;
-  if(vault && live) $('network').textContent='Automatic sync enabled • Registrations save locally first.';
   $('householdSelect').disabled=!live;
-  if(!live) $('householdSelect').value='';
   for(const b of document.querySelectorAll('[data-tab]')){
     if(!['register','summary','drafts'].includes(b.dataset.tab)) b.disabled=!live;
   }
@@ -530,44 +476,9 @@ $('openQueue').onclick=()=>showTab('drafts');
 $('filterArea').oninput=paint;
 for(const name of ['online','offline'])window.addEventListener(name,()=>{
   if($('workspace').hidden)return;
-  connection(); schedule(500+Math.random()*4000);
-  if(navigator.onLine && !vault)refreshSummary();
+  reachable=false;connection(); schedule(500+Math.random()*4000);
 });
-$('localLogin').onsubmit=async e=>{
-  e.preventDefault();
-  const key=$('localKey').value; $('localKey').value='';
-  const button=e.currentTarget.querySelector('button');
-  button.disabled=true;
-  try{
-    const uid=localStorage.getItem('awari.offline.user');
-    if(!uid)throw Error('Sign in online and unlock Offline drafts once on this device.');
-    const opened=await DraftVault.unlock(uid,key,true);
-    geographyForms=new Map(await setupGeographyForms([$('personForm')]));
-    summary=await opened.snapshot();
-    vault=opened; localOnly=true;
-    const token=await opened.resumeToken();
-    if(token){
-      api.session={user:{id:uid},refresh_token:token,expires_at_ms:0};
-      api.onRenew=next=>opened.resumeToken(next.refresh_token);
-    }
-    $('rememberSync').parentElement.hidden=true;
-    await renderDrafts();
-    applyScope(); $('staffLabel').textContent='Local drafts only';
-    $('householdSelect').disabled=true;
-    $('unlockDrafts').hidden=true; $('draftPassphrase').parentElement.hidden=true;
-    $('loginPanel').hidden=true; $('workspace').hidden=false; $('signOut').hidden=false;
-    showTab('summary');connection();schedule(300);
-   }catch(err){localOnly=false;api.session=null;api.onRenew=null;vault?.lock();vault=null;message('loginMessage',err.message,true);}
-  finally{button.disabled=false;}
-};
-
 let retryTimer, failures=0, needsAnother=false;
-async function configureResume(remember){
-  const owner=vault;
-  api.onRenew=remember?next=>owner.resumeToken(next.refresh_token):null;
-  await owner.resumeToken(remember?api.session.refresh_token:null);
-  navigator.storage?.persist?.().catch(()=>{});
-}
 function schedule(ms){
   if(!vault)return;
   if(syncing){needsAnother=true;return;}
@@ -581,23 +492,36 @@ async function drain(manual){
   clearTimeout(retryTimer);
   const count=pendingAreas?sum(pendingAreas):0;
   if(!navigator.onLine){
+    reachable=false;connection();
     statusLine(count+' queued on this device. Waiting for a connection.');
     schedule(30000);return;
   }
-  if(!api.session){
-    statusLine('Automatic access unavailable. Sign in online and unlock Offline drafts to sync.');
+  if(!api.session || !$('renew').hidden){
+    $('renew').hidden=false;statusLine('Sign in to resume transfers. Registrations stay on this device.');
     return;
   }
-  if(!manual && !count){statusLine('No pending transfers on this device.');refreshSummary();return;}
+
   syncing=true;needsAnother=false;
   $('signOut').disabled=true;connection();
   let sent=0, review=0, rejected=0, wait=0;
   try{
-    statusLine('Checking connection to Awari…');
+    if(count || !reachable)statusLine('Checking connection to Awari…');
     const active=await api.staff();
     if(!active?.active || active.role!=='admin' || active.user_id!==owner.userId)
       throw Object.assign(Error('Access unavailable'),{status:403});
+    if(owner!==vault)return;
+    const restored=!reachable;
+    reachable=true;staff=active;
     const queue=await owner.list();
+    if(!modules){
+      modules=createModules(api,staff,geographyForms);
+    }
+    if(restored && !queue.length){
+      modules.load().catch(()=>{});
+      refreshRecords().catch(()=>{});
+      refreshSummary();
+    }
+    connection();
     for(const item of queue){
       if(sent>=25)break;
       if(!navigator.onLine)throw Error('Connection lost');
@@ -614,13 +538,15 @@ async function drain(manual){
       }
     }
     failures=0;
-    statusLine(sent+' confirmed this run • '+review+' possible duplicates • '+rejected+' need correction. '+(review?'Open Offline drafts and select Sync now to review.':''));
+    statusLine(!queue.length?'All registrations on this device are synced.':sent+' confirmed this run • '+review+' possible duplicates • '+rejected+' need correction. '+(review?'Open Transfers and select Sync now to review.':''));
     if(sent===25 && queue.length>sent)wait=1000;
     else if(review || rejected)wait=300000;
   }catch(e){
     if([401,403].includes(e.status) || (e.status===400 && !sent)){
+      reachable=false;$('renew').hidden=false;
       statusLine('Access needs verification. Sign in online again. Unsynced drafts remain encrypted.');
     }else{
+      reachable=false;
       wait=Math.min(120000,5000*2**Math.min(failures++,5))+Math.random()*4000;
       statusLine('Transfer interrupted. Unsynced drafts retained. Retrying in '+Math.ceil(wait/1000)+' seconds.');
     }
@@ -628,8 +554,9 @@ async function drain(manual){
     try{await renderDrafts();}
     catch{statusLine('Cannot read local queue. Keep this installation and check device storage.');}
     syncing=false;$('signOut').disabled=false;connection();
-    if((sent || manual) && wait!==1000)refreshSummary();
+    if((sent || manual) && wait!==1000 && reachable){refreshSummary();refreshRecords().catch(()=>{});modules?.load().catch(()=>{});}
     if(needsAnother)schedule(1000);else if(wait)schedule(wait);
+    else if(reachable)schedule(90000+Math.random()*15000);
   }
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule(500);});
