@@ -49,6 +49,18 @@
 <p class="muted">Totals cover all locations you can access. Pending transfers are separate. A record awaiting photo sync may appear in both columns.</p></section>
 <section id="coverage" class="tab card" hidden>
 <h1>Field coverage</h1>
+<section id="helaReport">
+<h2>Hela • registrations by area</h2>
+<p id="mapTime" role="status">Waiting for totals…</p>
+<div class="metrics"><div><strong id="mapTotal">—</strong><span>Synced registrations</span></div><div><strong id="mapAny">—</strong><span>Wards with records</span></div><div><strong id="mapZero">—</strong><span>Wards with zero</span></div></div>
+<p class="muted">All Hela registrations by recorded ward, including unassigned records. Zero means no synced records at the time shown. It does not establish whether a team visited.</p>
+<div class="atlasKey"><span class="tone0">0</span><span class="tone1">1–24</span><span class="tone2">25–99</span><span class="tone3">100–249</span><span class="tone4">250+</span><span class="toneX">Unknown</span></div>
+<div id="helaMap"></div><p id="mapCredit" class="muted"></p>
+<div class="grid"><label>District<select id="mapDistrict"><option value="">All districts</option></select></label><label>LLG<select id="mapLLG"><option value="">All LLGs</option></select></label></div>
+<label class="choice"><input type="checkbox" id="onlyZero">Show wards with zero synced registrations only</label>
+<button id="resetMap">Show all areas</button> <button id="mapSync">Refresh figures</button>
+<p id="mapExceptions"></p><div id="wardGrid"></div>
+</section><h2>Officer assignments</h2>
 <p id="deviceLabel"></p><button id="enlist">Register this device</button> <button id="updateField">Refresh</button>
 <p id="fieldNotice" role="status"></p>
 <div class="metrics"><div><strong id="wardCount">0</strong><span>Active wards</span></div><div><strong id="achieved">0</strong><span>At target</span></div><div><strong id="fieldCount">0</strong><span>Confirmed / target</span></div></div>

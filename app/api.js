@@ -198,19 +198,26 @@ export function tally(groups, person, amount=1) {
 
 // Read only geography and the pagination cursor. Never cache the individual rows.
 export async function areaSummary(api) {
-  const groups={};
+  const groups={},wards={};
   let cursor='';
   for (;;) {
-    const params=new URLSearchParams({select:'id,province,district,llg',order:'id.asc',limit:'1000'});
+    const params=new URLSearchParams({select:'id,province,district,llg,ward',order:'id.asc',limit:'1000'});
     if(cursor) params.set('id','gt.'+cursor);
     const page=await (await api.request('/rest/v1/awari_people?'+params)).json();
     if(!page.length) break;
-    for(const row of page) tally(groups,row);
+    for(const row of page){
+      tally(groups,row);
+      if(row.province?.trim().toLowerCase()!=='hela')continue;
+      const names=[row.district,row.llg,row.ward].map(n=>n?.trim()||'Unspecified');
+      const k=JSON.stringify(names.map(n=>n.toLowerCase()));
+      wards[k]??={names,count:0};
+      wards[k].count++;
+    }
     const next=page.at(-1).id;
     if(!next || next===cursor) throw new Error('Unable to complete registration count.');
     cursor=next;
   }
-  return {groups,at:Date.now()};
+  return {groups,wards,at:Date.now()};
 }
 
 // The draft UUID remains the server primary key, including after a lost acknowledgement.

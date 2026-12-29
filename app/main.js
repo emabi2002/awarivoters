@@ -47,7 +47,7 @@ function clearRecordPhotos() {
   recordPhotoUrls = [];
 }
 function showTab(name) {
-  if(name==='coverage')board?.refresh();
+  if(name==='coverage'){board?.refresh();refreshSummary();}
   if (name !== 'register') stopCamera();
   document.querySelectorAll('.tab').forEach(tab => { tab.hidden = tab.id !== name; });
   document.querySelectorAll('[data-tab]').forEach(button => {
@@ -257,7 +257,7 @@ $('loginForm').addEventListener('submit',async event=>{
     api.onRenew=next=>owner.resumeToken(next.refresh_token);
     geographyForms=new Map(await setupGeographyForms([$('personForm'),$('areaForm'),$('editForm'),$('assignForm')]));
     vault=owner;
-    board=await fieldWorkspace(owner,()=>api,()=>pendingAreas?sum(pendingAreas):0,geographyForms.get('personForm'));
+    board=await fieldWorkspace(owner,()=>api,()=>pendingAreas?sum(pendingAreas):0,geographyForms.get('personForm'),()=>summary);
     summary=await vault.snapshot().catch(()=>null);
     await renderDrafts();
     applyScope();form.reset();
@@ -430,6 +430,7 @@ $('editForm').addEventListener('submit', async event => {
 let reachable=false, summary=null, pendingAreas=null, revision=0, syncing=false;
 const sum=groups=>Object.values(groups).reduce((n,g)=>n+g.count,0);
 function paint(){
+  board?.paintMap?.();
   const online=summary?.groups||{}, local=pendingAreas||{};
   $('totalServer').textContent=summary?sum(online).toLocaleString():'Unknown';
   $('totalLLG').textContent=summary?Object.values(online).filter(g=>g.area[2]!=='Unspecified').length:'Unknown';
@@ -478,6 +479,7 @@ async function refreshSummary(){
   }
 }
 $('reloadSummary').onclick=refreshSummary;
+$('mapSync').onclick=()=>{refreshSummary();board?.refresh();};
 $('openQueue').onclick=()=>showTab('drafts');
 $('filterArea').oninput=paint;
 for(const name of ['online','offline'])window.addEventListener(name,()=>{

@@ -1,3 +1,4 @@
+import { createAtlas } from './atlas.js';
 const $=id=>document.getElementById(id);
 const code=device=>device?'AWARI-'+String(device.number).padStart(3,'0'):'Unassigned';
 const line=(root,tag,text)=>{const el=document.createElement(tag);el.textContent=text;root.append(el);return el};
@@ -35,7 +36,7 @@ function plot(rows){
   }
   ctx.fillStyle='#143d50';ctx.fillText(points.length?'Green: target reached     Amber: below target':'No reported GPS check-ins for this selection',25,26);
 }
-export async function fieldWorkspace(owner,client,count,geo){
+export async function fieldWorkspace(owner,client,count,geo,summary){
   const android=location.hostname==='appassets.androidplatform.net';
   let device=localStorage.getItem('awari.field.device');
   if(!device && android){device=crypto.randomUUID();localStorage.setItem('awari.field.device',device);}
@@ -44,7 +45,9 @@ export async function fieldWorkspace(owner,client,count,geo){
   let busy=false, again=false, timer, saving=Promise.resolve();
   const mine=()=>data.rows.filter(r=>r.device_id===device && r.active);
   const lookup=id=>data.devices.find(d=>d.id===id);
+  const paintMap=createAtlas(summary,()=>data);
   function draw(){
+    paintMap();
     const own=lookup(device);
     $('enlist').hidden=!!device;
     $('deviceLabel').textContent=!device?'Administrator console':own?'This device: '+code(own):'Device registration pending connection';
@@ -154,5 +157,5 @@ export async function fieldWorkspace(owner,client,count,geo){
     }catch(e){note.textContent='Check-in unavailable. '+e.message;}
     finally{$('visit').disabled=false;}
   };
-  draw();return {refresh,match:person=>matchArea(data.rows,device,person),assigned:()=>mine().length>0};
+  draw();return {refresh,paintMap,match:person=>matchArea(data.rows,device,person),assigned:()=>mine().length>0};
 }

@@ -36,3 +36,30 @@ select:disabled{color:#667984;background-color:#f1f5f6;opacity:1}
 #coverage button,#visitControls button{margin:4px 4px 4px 0}
 #deviceStatus p{border-left:4px solid #287971;padding:8px}
 #deviceStatus .low{border-color:#bd421f;color:#8d2a13}
+
+#helaReport{border-bottom:1px solid #bdd2d8;padding-bottom:22px;margin-bottom:24px}
+.atlasKey{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.atlasKey span,.llgHead span{display:inline-block;border-radius:6px;padding:4px 10px;font-size:.88rem}
+.tone0{background:#ffdfd3;fill:#ffdfd3;color:#772e18}
+.tone1{background:#ffedb0;fill:#ffedb0;color:#624100}
+.tone2{background:#abdfd4;fill:#abdfd4;color:#104637}
+.tone3{background:#238376;fill:#238376;color:white}
+.tone4{background:#064e49;fill:#064e49;color:white}
+.toneX{background:#dce3e7;fill:#dce3e7;color:#3b4b56}
+#helaMap{background:#f3f7f8;border-radius:12px;overflow:auto}
+#helaMap svg{display:block;width:100%;max-width:890px;min-width:560px;margin:auto}
+#helaMap polygon{stroke:#4c6368;stroke-width:1.6;cursor:pointer}
+#helaMap polygon.selected,#helaMap polygon:hover{stroke:#1859bf;stroke-width:5}
+#helaMap g[role]{cursor:pointer}
+#helaMap rect{fill:white;stroke:#9ab0ba;stroke-width:1.5}
+#helaMap g:hover rect,#helaMap g:focus rect{stroke:#1859bf;stroke-width:3}
+#helaMap line{stroke:#29455b;stroke-width:2}
+#helaMap circle{fill:#203e51;stroke:white;stroke-width:1.5}
+#helaMap text{font-size:18px;font-weight:600;text-anchor:middle;fill:#17334a}
+#helaMap .number{font-size:23px;font-weight:750}
+#wardGrid details{border-top:1px solid #d2e1e5}
+#wardGrid summary small{margin:4px 0 0 20px;font-weight:400}
+.wardTiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(142px,100%),1fr));gap:8px;margin:0 0 18px}
+.wardTiles>div{padding:12px;border-radius:9px;overflow-wrap:anywhere}
+.wardTiles strong{font-size:1.35rem}
+#coverage .wardTiles small{margin-top:6px;color:inherit}
