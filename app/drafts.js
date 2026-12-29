@@ -59,6 +59,51 @@ export async function openDraft(key, sealed, associatedId) {
 
 export class DraftVault {
   constructor(userId, key) { this.userId = userId; this.key = key; }
+  static async signIn(userId,email,password,verified,previous='') {
+    const name=email.trim().toLowerCase();
+    const id='login:'+userId;
+    const meta=await read('meta','user:'+userId);
+    const envelope=await read('meta',id);
+    const denied=()=>new Error('Sign in online first, or check the login ID and password.');
+    if(!verified && (!envelope || !meta))throw denied();
+    const unwrap=async secret=>{
+      const wrapping=await deriveDraftKey(secret,envelope.salt);
+      return openDraft(wrapping,envelope,id+':'+name);
+    };
+    let secret;
+    if(envelope){
+      try{secret=await unwrap(password);}
+      catch{
+        if(!verified)throw denied();
+        if(previous)try{secret=await unwrap(previous);}catch{}
+      }
+    }else if(meta && verified && previous) secret=previous;
+    if(meta && !secret)throw Object.assign(Error('Enter the previous local passphrase or password once to unlock existing records.'),{recover:true});
+    if(!secret){
+      if(!verified)throw denied();
+      secret=Array.from(crypto.getRandomValues(new Uint8Array(32))).join('.');
+    }
+    let owner;
+    if(meta)owner=await DraftVault.unlock(userId,secret,true);
+    if(verified){
+      const salt=crypto.getRandomValues(new Uint8Array(16));
+      const key=await deriveDraftKey(password,salt);
+      const login={id,salt,...await sealDraft(key,secret,id+':'+name)};
+      if(meta)await write('meta',login);
+      else {
+        const vaultSalt=crypto.getRandomValues(new Uint8Array(16));
+        const vaultKey=await deriveDraftKey(secret,vaultSalt);
+        const vaultId='user:'+userId;
+        const verifier=await sealDraft(vaultKey,{marker:'awari-v1'},vaultId);
+        await transaction('meta','readwrite',store=>{
+          store.add({id:vaultId,salt:vaultSalt,verifier});
+          return store.add(login);
+        });
+        owner=new DraftVault(userId,vaultKey);
+      }
+    }
+    return owner;
+  }
   static async unlock(userId, passphrase, existingOnly = false) {
     if (passphrase.length < 12) throw new Error('Choose a local passphrase of at least 12 characters.');
     const id = `user:${userId}`;

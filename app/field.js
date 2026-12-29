@@ -39,7 +39,7 @@ function plot(rows){
 export async function fieldWorkspace(owner,client,count,geo,summary){
   const android=location.hostname==='appassets.androidplatform.net';
   let device=localStorage.getItem('awari.field.device');
-  if(!device && android){device=crypto.randomUUID();localStorage.setItem('awari.field.device',device);}
+
   let data=await owner.fieldData('board')||{devices:[],rows:[]};
   let visits=await owner.fieldData('outbox')||[];
   let busy=false, again=false, timer, saving=Promise.resolve();
@@ -50,7 +50,12 @@ export async function fieldWorkspace(owner,client,count,geo,summary){
     paintMap();
     const own=lookup(device);
     $('enlist').hidden=!!device;
-    $('deviceLabel').textContent=!device?'Administrator console':own?'This device: '+code(own):'Device registration pending connection';
+    const choice=$('handsetChoice'),selected=choice.value;
+    choice.replaceChildren(new Option('No link required',''));
+    for(const d of data.devices)choice.add(new Option(code(d),d.id));
+    if(lookup(selected))choice.value=selected;
+    showIssues();
+    $('deviceLabel').textContent=!device?'No phone linked for reporting':own?'This device: '+code(own):'Device registration pending connection';
     $('myDevice').textContent=own?code(own)+' • '+mine().length+' assigned wards. Matching registrations are credited automatically.':'No assignment loaded. Registrations still count in overall totals.';
     const picker=$('devices'),before=picker.value;picker.replaceChildren(new Option('Select device',''));
     for(const d of data.devices)picker.add(new Option(code(d),d.id));
@@ -127,13 +132,46 @@ export async function fieldWorkspace(owner,client,count,geo,summary){
           result.push(...page);if(page.length<500)return result;
         }
       };
-      const [devices,rows]=await Promise.all([read('devices?order=number'),read('coverage?order=active.desc,assigned_at.desc,id')]);
+      const [devices,rows,custody]=await Promise.all([read('devices?order=number'),read('coverage?order=active.desc,assigned_at.desc,id'),read('custody?order=issued_at.desc,id')]);
       if(!owner.key)return;
-      data={devices,rows,at:Date.now()};draw();await owner.fieldData('board',data);notice('');
+      data={devices,rows,custody,at:Date.now()};draw();await owner.fieldData('board',data);notice('');
     }catch(e){notice('Update pending. '+e.message);}
     finally{busy=false;if(owner.key && (again||visits.length))timer=setTimeout(refresh,again?500:60000);again=false;}
   }
-  $('enlist').onclick=()=>{device=crypto.randomUUID();localStorage.setItem('awari.field.device',device);draw();refresh();};
+  function showIssues(){
+    const box=$('issues'),q=$('findIssue').value.trim().toLowerCase();
+    box.replaceChildren();
+    for(const row of data.custody||[]){
+      if(row.returned_at&&!$('showReturns').checked)continue;
+      const title=[row.asset,row.officer,row.login_id].join(' • ');
+      if(!title.toLowerCase().includes(q))continue;
+      const el=document.createElement('article');box.append(el);
+      line(el,'strong',title);
+      line(el,'small','Issued '+stamp(row.issued_at)+(row.device_id?' • '+code(lookup(row.device_id)):'')+(row.returned_at?' • Returned '+stamp(row.returned_at):''));
+      if(!row.returned_at)line(el,'button','Record return').onclick=async()=>{
+        if(!confirm('Record return of '+row.asset+' from '+row.officer+'? Ward assignments remain separate.'))return;
+        try{
+          await post('custody?id=eq.'+row.id,{returned_at:new Date().toISOString()},'PATCH');
+          $('issueNote').textContent='Return recorded.';await refresh();
+        }catch(e){$('issueNote').textContent=e.message;}
+      };
+    }
+    if(!box.children.length)line(box,'p','No matching handovers.');
+  }
+  $('showReturns').onchange=showIssues;$('findIssue').oninput=showIssues;
+  $('handover').onsubmit=async event=>{
+    event.preventDefault();const form=event.currentTarget;
+    const row=Object.fromEntries(new FormData(form));
+    for(const key of ['asset','officer','login_id'])row[key]=row[key].trim();
+    row.device_id=row.device_id||null;
+    const btn=form.querySelector('button');btn.disabled=true;
+    try{
+      await post('custody',row);
+      form.reset();$('issueNote').textContent='Handover recorded.';await refresh();
+    }catch(e){$('issueNote').textContent=e.status===409?'Record the current holder’s return before reissuing this phone.':e.message;}
+    finally{btn.disabled=false;}
+  };
+  $('enlist').onclick=()=>{if(!confirm('Link this phone for battery and sync reporting?'))return;device=crypto.randomUUID();localStorage.setItem('awari.field.device',device);draw();refresh();};
   $('fieldSearch').oninput=draw;$('closedAreas').onchange=draw;$('updateField').onclick=refresh;
   $('assignForm').onsubmit=async e=>{
     e.preventDefault();const form=e.currentTarget;

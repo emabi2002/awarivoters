@@ -122,7 +122,7 @@ function applyScope() {
     input.value = '';
   }
   form.elements.namedItem('province').dispatchEvent(new Event('change'));
-  $('staffLabel').textContent = 'Administrator • single-user test phase';
+  $('staffLabel').textContent = 'Pilot administrator';
 }
 async function refreshRecords(name = '') {
   clearRecordPhotos();
@@ -223,18 +223,13 @@ try { api = new AwariApi(config); }
 catch (error) { message('loginMessage', error.message, true); $('loginForm').querySelector('button').disabled = true; }
 
 const deviceUser=localStorage.getItem('awari.offline.user');
-if(deviceUser){
-  $('enrol').hidden=true;
-  $('enrol').querySelectorAll('input').forEach(input=>input.disabled=true);
-  $('enter').textContent='Unlock Awari';
-}
 async function authenticate(form,expected){
   const client=new AwariApi(config);
-  const user=await client.signIn(field(form,'email'),field(form,'password'));
+  const user=await client.signIn(field(form,'email'),form.elements.namedItem('password').value);
   const record=await client.staff();
   if((expected && user.id!==expected) || !record?.active || record.role!=='admin' || record.user_id!==user.id){
     await client.signOut().catch(()=>{});
-    throw Error('Use the assigned administrator account for this device.');
+    throw Error('Sign in with an active pilot administrator account.');
   }
   api=client;
   return user.id;
@@ -244,9 +239,22 @@ $('loginForm').addEventListener('submit',async event=>{
   const form=event.currentTarget;
   $('enter').disabled=true;
   try{
-    const uid=deviceUser || await authenticate(form);
-    const owner=await DraftVault.unlock(uid,$('localKey').value,!!deviceUser);
-    if(!deviceUser){
+    const email=field(form,'email').toLowerCase();
+    const password=form.elements.namedItem('password').value;
+    message('loginMessage','Signing in…');
+    let uid,online=false;
+    if(navigator.onLine){
+      try{uid=await authenticate(form);online=true;}
+      catch(err){
+        if(!(err instanceof TypeError || err.name==='AbortError' || err.status>=500))throw err;
+      }
+    }
+    if(!online){
+      uid=deviceUser;
+      if(!uid)throw Error('Connect to the internet for the first sign-in.');
+    }
+    const owner=await DraftVault.signIn(uid,email,password,online,$('previousKey').value);
+    if(online){
       await owner.resumeToken(api.session.refresh_token);
       localStorage.setItem('awari.offline.user',uid);
       navigator.storage?.persist?.().catch(()=>{});
@@ -267,6 +275,7 @@ $('loginForm').addEventListener('submit',async event=>{
     showTab('summary');connection();schedule(100);
   }catch(e){
     vault?.lock();vault=null;
+    if(e.recover)$('recoverVault').hidden=false;
     message('loginMessage',e.message,true);
   }finally{$('enter').disabled=false;}
 });

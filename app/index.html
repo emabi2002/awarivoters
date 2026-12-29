@@ -21,13 +21,10 @@
     <section id="loginPanel" class="card login">
       <h1>Awari Voters</h1>
       <form id="loginForm">
-        <div id="enrol">
-          <p>Set up this trusted device with internet access. Your device passphrase protects registrations and the saved sign-in. Keep it separate from your password.</p>
-          <label>Email<input name="email" type="email" required autocomplete="username"></label>
-          <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
-        </div>
-        <label>Device passphrase (12 or more characters)<input id="localKey" type="password" minlength="12" required autocomplete="off"></label>
-        <button id="enter" class="primary" type="submit">Set up device</button>
+        <label>Login ID (email)<input name="email" type="email" required autocomplete="username"></label>
+        <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+        <label id="recoverVault" hidden>Previous passphrase or password for saved records<input id="previousKey" type="password" autocomplete="off"></label>
+        <button id="enter" class="primary" type="submit">Sign in</button>
       </form>
       <p id="loginMessage" class="feedback" role="status"></p>
     </section>
@@ -61,7 +58,19 @@
 <button id="resetMap">Show all areas</button> <button id="mapSync">Refresh figures</button>
 <p id="mapExceptions"></p><div id="wardGrid"></div>
 </section><h2>Officer assignments</h2>
-<p id="deviceLabel"></p><button id="enlist">Register this device</button> <button id="updateField">Refresh</button>
+<details id="allocationPanel"><summary>Device allocations by login ID</summary>
+<p>Record the handover here. This register does not create accounts or store officer passwords.</p>
+<form id="handover"><div class="grid">
+<label>Phone label or asset number<input name="asset" required maxlength="64" placeholder="AWARI-001"></label>
+<label>Officer name<input name="officer" required maxlength="100"></label>
+<label>Officer login ID<input name="login_id" required maxlength="254" autocomplete="off"></label>
+<label>Linked device (optional)<select name="device_id" id="handsetChoice"></select></label>
+</div><button class="primary">Record handover</button></form>
+<p id="issueNote" role="status"></p>
+<label>Find phone, officer or login ID<input id="findIssue" type="search"></label>
+<label class="choice"><input id="showReturns" type="checkbox">Include returns</label>
+<div id="issues"></div></details>
+<p id="deviceLabel"></p><button id="enlist">Link this phone for field reporting</button> <button id="updateField">Refresh</button>
 <p id="fieldNotice" role="status"></p>
 <div class="metrics"><div><strong id="wardCount">0</strong><span>Active wards</span></div><div><strong id="achieved">0</strong><span>At target</span></div><div><strong id="fieldCount">0</strong><span>Confirmed / target</span></div></div>
 <p id="fieldTime" class="muted"></p>
