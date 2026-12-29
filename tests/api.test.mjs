@@ -46,6 +46,24 @@ test('configuration requires a public endpoint and key', () => {
   assert.throws(() => new AwariApi({ supabaseUrl: '', publishableKey: '' }), /Configure/);
 });
 
+test('default browser fetch keeps the global receiver during sign-in', async () => {
+  const previousFetch = globalThis.fetch;
+  globalThis.fetch = function (url) {
+    assert.equal(this, globalThis);
+    assert.match(url, /\/auth\/v1\/token\?grant_type=password$/);
+    return Promise.resolve(new Response(JSON.stringify({
+      access_token: 'user-token', refresh_token: 'refresh', expires_in: 3600,
+      user: { id: 'staff' }
+    }), { status: 200 }));
+  };
+  try {
+    const api = new AwariApi({ supabaseUrl: 'https://awari.example.test', publishableKey: 'public-key' });
+    assert.equal((await api.signIn('admin@example.test', 'password')).id, 'staff');
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});
+
 test('duplicate candidates use the signed-in ward-scoped RPC', async () => {
   const calls = [];
   const mock = async (url, options) => {

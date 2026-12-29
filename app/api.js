@@ -1,5 +1,5 @@
 export class AwariApi {
-  constructor(config, fetcher = fetch) {
+  constructor(config, fetcher = (url, options) => globalThis.fetch(url, options)) {
     this.url = config.supabaseUrl.replace(/\/$/, '');
     this.key = config.publishableKey;
     this.fetcher = fetcher;
