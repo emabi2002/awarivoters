@@ -1,9 +1,9 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="pg.awari.voters.pilot2" android:versionCode="2" android:versionName="0.2-pilot">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="pg.awari.voters.pilot3" android:versionCode="3" android:versionName="0.3-pilot">
  <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="35"/>
  <uses-permission android:name="android.permission.INTERNET"/>
  <uses-permission android:name="android.permission.CAMERA"/>
  <uses-feature android:name="android.hardware.camera" android:required="false"/>
- <application android:allowBackup="false" android:usesCleartextTraffic="false" android:label="Awari Voters 0.2" android:icon="@drawable/awari" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+ <application android:allowBackup="false" android:usesCleartextTraffic="false" android:label="Awari Voters 0.3" android:icon="@drawable/awari" android:theme="@android:style/Theme.Material.Light.NoActionBar">
   <activity android:name="pg.awari.voters.pilot.MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|keyboardHidden">
    <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
   </activity>

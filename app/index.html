@@ -33,7 +33,7 @@
     </section>
 
     <div id="workspace" hidden>
-      <p id="network" role="status"></p><nav class="tabs" aria-label="Workspace"><button data-tab="summary" class="active">Dashboard</button><button data-tab="register">Register</button><button data-tab="drafts">Offline drafts</button><button data-tab="records">Records</button><button data-tab="households">Household / Family Units</button><button data-tab="monitor">Desktop monitor</button><button data-tab="reviews">Review cases</button><button data-tab="roll">Common roll (later)</button><button data-tab="areas" data-admin hidden>Areas</button><button data-tab="audit" data-admin hidden>Audit</button><button data-tab="future">Future biometrics</button></nav>
+      <p id="network" role="status"></p><div id="transfer" role="status" aria-live="polite"></div><nav class="tabs" aria-label="Workspace"><button data-tab="summary" class="active">Dashboard</button><button data-tab="register">Register</button><button data-tab="drafts">Offline drafts</button><button data-tab="records">Records</button><button data-tab="households">Household / Family Units</button><button data-tab="monitor">Desktop monitor</button><button data-tab="reviews">Review cases</button><button data-tab="roll">Common roll (later)</button><button data-tab="areas" data-admin hidden>Areas</button><button data-tab="audit" data-admin hidden>Audit</button><button data-tab="future">Future biometrics</button></nav>
       <p id="staffLabel" class="muted"></p>
       <section id="summary" class="tab card">
 <h1>Registrations by LLG</h1>
@@ -78,16 +78,17 @@
           <div id="photoBox" class="photo-box" hidden><img id="photoPreview" alt="Captured Photo ID preview"><button id="retakePhoto" type="button">Retake photo</button><button id="removePhoto" type="button" class="quiet">Remove photo</button></div>
           <p class="muted">The photo is resized before upload. No face recognition is used.</p>
           <button id="savePerson" class="primary" type="submit">Save private record</button>
-          <button id="saveDraft" type="button">Save encrypted offline draft</button>
+          <button id="saveDraft" type="button">Queue for automatic sync</button>
           <p id="saveMessage" class="feedback" role="status"></p>
         </form>
       </section>
       <section id="drafts" class="tab card" hidden>
         <h1>Encrypted offline drafts</h1>
-        <p class="muted">Unlock local drafts with a separate passphrase of at least 12 characters. The passphrase is never sent to Awari. If it is forgotten, those drafts cannot be recovered. After setup, use Work offline to reopen the app. Reconnect and sign in online to sync. Clearing app data or uninstalling erases local drafts.</p>
+        <p class="muted">Unlock local drafts with a separate passphrase of at least 12 characters. The passphrase is never sent to Awari. If it is forgotten, those drafts cannot be recovered. After setup, use Work offline to reopen the app. Keep Awari open and unlocked for automatic transfers. Signing out removes saved sync access. Clearing app data or uninstalling erases local drafts.</p>
         <label>Local draft passphrase<input id="draftPassphrase" type="password" autocomplete="off"></label>
+        <label class="choice"><input id="rememberSync" type="checkbox"><span>Allow automatic sync after reopening with my passphrase. Save this session’s renewal token encrypted on this trusted device.</span></label>
         <button id="unlockDrafts" type="button">Unlock on this device</button>
-        <button id="syncDrafts" type="button" disabled>Sync drafts when online</button>
+        <button id="syncDrafts" type="button" disabled>Sync now / review duplicates</button>
         <p id="draftMessage" class="feedback" role="status"></p><div id="draftRows"></div>
       </section>
       <section id="records" class="tab card" hidden>

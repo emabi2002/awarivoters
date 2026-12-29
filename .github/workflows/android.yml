@@ -16,7 +16,7 @@ jobs:
           persist-credentials: false
       - run: |
           for file in app/*.js; do node --check "$file"; done
-          node --test tests/llg.test.mjs
+          node --test tests/llg.test.mjs tests/sync.test.mjs
       - run: bash android/build.sh
       - uses: actions/upload-artifact@v4
         with:

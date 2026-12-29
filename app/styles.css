@@ -25,3 +25,5 @@ select:disabled{color:#667984;background-color:#f1f5f6;opacity:1}
 #areaCounts small{display:block;color:#526975}
 #summary button{margin-bottom:10px}
 #loginPanel summary{cursor:pointer;padding:12px 0;font-weight:600}
+
+#transfer:not(:empty){margin:8px 0 14px;padding:10px 14px;border-left:4px solid #158375;background:white;font-size:.92rem}

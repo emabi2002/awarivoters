@@ -11,7 +11,11 @@ export class AwariApi {
 
   async raw(path, options = {}) {
     const headers = { apikey: this.key, ...options.headers };
-    const response = await this.fetcher(this.url + path, { ...options, headers });
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),60000);
+    let response;
+    try { response=await this.fetcher(this.url+path,{...options,headers,signal:controller.signal}); }
+    finally { clearTimeout(timer); }
     if (!response.ok) {
       let detail = '';
       try {
@@ -39,13 +43,21 @@ export class AwariApi {
   async ensureSession() {
     if (!this.session) throw new Error('Sign in again.');
     if (Date.now() < this.session.expires_at_ms - 30000) return;
+    if (!this.refreshing) this.refreshing=this.renew(this.session).finally(()=>{this.refreshing=null;});
+    await this.refreshing;
+  }
+
+  async renew(previous) {
     const response = await this.raw('/auth/v1/token?grant_type=refresh_token', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ refresh_token: this.session.refresh_token })
     });
-    this.session = await response.json();
-    this.session.expires_at_ms = Date.now() + this.session.expires_in * 1000;
+    const next=await response.json();
+    if(previous!==this.session || next.user.id!==previous.user.id) throw Error('Session changed. Sign in again.');
+    next.expires_at_ms=Date.now()+next.expires_in*1000;
+    this.session=next;
+    await this.onRenew?.(next);
   }
 
   async request(path, options = {}) {
@@ -58,7 +70,7 @@ export class AwariApi {
 
   async signOut() {
     if (this.session) {
-      try { await this.request('/auth/v1/logout', { method: 'POST' }); }
+      try { await this.request('/auth/v1/logout?scope=local', { method: 'POST' }); }
       finally { this.session = null; }
     }
   }
@@ -193,4 +205,29 @@ export async function areaSummary(api) {
     cursor=next;
   }
   return {groups,at:Date.now()};
+}
+
+// The draft UUID remains the server primary key, including after a lost acknowledgement.
+export async function deliverDraft(client, owner, draft, decode, approve=()=>false) {
+  if(!draft || draft.userId!==owner.userId || draft.person.created_by!==owner.userId ||
+     client.session?.user.id!==owner.userId || draft.id!==draft.person.id) throw Error('Draft identity mismatch.');
+  let row=await client.person(draft.id);
+  if(!row){
+    const possible=await client.duplicateCandidates(draft.person);
+    if(possible.length && !approve(draft))return 'review';
+    try { await client.createPerson(draft.person); }
+    catch(e){ if(e.status!==409)throw e; }
+    row=await client.person(draft.id);
+  }
+  if(row?.id!==draft.id)throw Error('Server confirmation pending.');
+  if(draft.photoBase64){
+    if(!row.photo_path){
+      await client.uploadPhoto(draft.id,decode(draft.photoBase64),draft.photoObjectId);
+      row=await client.person(draft.id);
+    }
+    if(row?.photo_path!==draft.id+'/'+draft.photoObjectId+'.jpg') throw Error('Photo confirmation pending.');
+  }
+  if(client.session?.user.id!==owner.userId)throw Error('Session ended.');
+  await owner.delete(draft.id);
+  return 'sent';
 }

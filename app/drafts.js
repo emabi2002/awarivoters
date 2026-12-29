@@ -85,21 +85,64 @@ export class DraftVault {
     const row = await read('meta',id);
     return row ? openDraft(this.key,row,id) : null;
   }
+  async resumeToken(value) {
+    const id='resume:'+this.userId;
+    if(value===null)return remove('meta',id);
+    if(value)return write('meta',{id,...await sealDraft(this.key,value,id)});
+    const row=await read('meta',id);
+    return row?openDraft(this.key,row,id):null;
+  }
+  async load(id) {
+    const row=await read('drafts',id);
+    if(!row || row.userId!==this.userId)return null;
+    return openDraft(this.key,row,id);
+  }
   async save(draft) {
     if (draft.userId !== this.userId) throw new Error('Draft belongs to another staff member.');
     const sealed = await sealDraft(this.key, draft, draft.id);
-    await write('drafts', { id: draft.id, userId: this.userId, ...sealed });
+    const {photoBase64,...info}=draft;
+    const header=await sealDraft(this.key,info,'header:'+draft.id);
+    await transaction('drafts','readwrite',store=>store.add({id:draft.id,userId:this.userId,header,...sealed}));
+    this.headers?.set(draft.id,info);
   }
   async list() {
-    const rows = (await all('drafts')).filter(row => row.userId === this.userId);
-    const result = [];
-    for (const row of rows) result.push(await openDraft(this.key, row, row.id));
-    return result;
+    if(this.headers){
+      const ids=await transaction('drafts','readonly',store=>store.getAllKeys());
+      const valid=new Set(ids);
+      for(const id of this.headers.keys())if(!valid.has(id))this.headers.delete(id);
+      for(const id of ids)if(!this.headers.has(id)){
+        const item=await this.load(id);
+        if(item){const {photoBase64,...info}=item;this.headers.set(id,info);}
+      }
+      return [...this.headers.values()].sort((a,b)=>a.savedAt.localeCompare(b.savedAt));
+    }
+    const db=await openDatabase();
+    const headers=[];
+    try {
+      await new Promise((resolve,reject)=>{
+        const tx=db.transaction('drafts','readonly');
+        tx.oncomplete=resolve; tx.onabort=()=>reject(tx.error);
+        tx.objectStore('drafts').openCursor().onsuccess=e=>{
+          const cursor=e.target.result;
+          if(!cursor)return;
+          const row=cursor.value;
+          if(row.userId===this.userId)headers.push([row.header||row,row.header?'header:'+row.id:row.id]);
+          cursor.continue();
+        };
+      });
+    }finally{db.close();}
+    const result=[];
+    for(const [item,id] of headers) {
+      const {photoBase64,...info}=await openDraft(this.key,item,id);
+      result.push(info);
+    }
+    this.headers=new Map(result.map(info=>[info.id,info]));
+    return result.sort((a,b)=>a.savedAt.localeCompare(b.savedAt));
   }
   async delete(id) {
     const row = await read('drafts', id);
     if (row?.userId !== this.userId) throw new Error('Draft belongs to another staff member.');
     await remove('drafts', id);
   }
-  lock() { this.key = null; }
+  lock() { this.key = null; this.headers=null; }
 }
