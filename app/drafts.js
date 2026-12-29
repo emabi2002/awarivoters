@@ -59,10 +59,11 @@ export async function openDraft(key, sealed, associatedId) {
 
 export class DraftVault {
   constructor(userId, key) { this.userId = userId; this.key = key; }
-  static async unlock(userId, passphrase) {
+  static async unlock(userId, passphrase, existingOnly = false) {
     if (passphrase.length < 12) throw new Error('Choose a local passphrase of at least 12 characters.');
     const id = `user:${userId}`;
     let meta = await read('meta', id);
+    if (!meta && existingOnly) throw new Error('Set up offline access online first.');
     if (!meta) {
       const salt = crypto.getRandomValues(new Uint8Array(16));
       const key = await deriveDraftKey(passphrase, salt);
@@ -77,6 +78,12 @@ export class DraftVault {
       if (verified.marker !== 'awari-v1') throw new Error('Incorrect local passphrase.');
     } catch { throw new Error('Incorrect local passphrase or damaged draft vault.'); }
     return new DraftVault(userId, key);
+  }
+  async snapshot(value) {
+    const id = 'summary:'+this.userId;
+    if (value) return write('meta',{id,...await sealDraft(this.key,value,id)});
+    const row = await read('meta',id);
+    return row ? openDraft(this.key,row,id) : null;
   }
   async save(draft) {
     if (draft.userId !== this.userId) throw new Error('Draft belongs to another staff member.');

@@ -15,3 +15,13 @@ select:disabled{color:#667984;background-color:#f1f5f6;opacity:1}
 .geo-add button{white-space:nowrap}
 .area-summary{padding:12px 14px;border:1px solid #dbe4e8;border-radius:7px;background:#f5f8f9;color:#526874}
 @media(max-width:520px){.geo-add{flex-wrap:wrap}.geo-add input{flex-basis:100%}}
+
+[hidden]{display:none!important}
+#network{padding:10px 14px;background:#fff1cd;border-radius:8px;color:#704500}
+#network.connected{background:#d9f5e8;color:#105337}
+#areaCounts{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.92rem}
+#areaCounts :is(th,td){padding:12px 4px;text-align:right;border-bottom:1px solid #dae4ea;overflow-wrap:anywhere}
+#areaCounts :is(th,td):first-child{text-align:left;width:52%}
+#areaCounts small{display:block;color:#526975}
+#summary button{margin-bottom:10px}
+#loginPanel summary{cursor:pointer;padding:12px 0;font-weight:600}

@@ -1,5 +1,5 @@
 // Only public application files are cached. Authentication and records use the network.
-const CACHE = 'awari-shell-20261229-9';
+const CACHE = 'awari-shell-20261230-10';
 const SHELL = [
   './', './index.html', './styles.css', './main.js', './api.js',
   './modules.js', './drafts.js', './config.js', './geography.js', './manifest.webmanifest',
@@ -24,11 +24,11 @@ self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
   const path = url.pathname.replace(new URL(self.registration.scope).pathname, '');
   if (path && !SHELL.some(asset => asset.replace(/^\.\//, '') === path)) return;
-  event.respondWith(fetch(event.request).then(response => {
+  event.respondWith(caches.match(path ? './'+path : './index.html').then(hit => hit || fetch(event.request).then(response => {
     if (response.ok && response.type === 'basic') {
       const copy = response.clone();
       event.waitUntil(caches.open(CACHE).then(cache => cache.put(event.request, copy)));
     }
     return response;
-  }).catch(() => caches.match(event.request).then(cached => cached || (event.request.mode === 'navigate' ? caches.match('./index.html') : Response.error()))));
+  }).catch(() => caches.match(event.request).then(cached => cached || (event.request.mode === 'navigate' ? caches.match('./index.html') : Response.error())))));
 });

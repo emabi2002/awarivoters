@@ -1,5 +1,5 @@
 import { config } from './config.js';
-import { AwariApi, preparePhoto } from './api.js';
+import { AwariApi, preparePhoto, tally, areaSummary } from './api.js';
 import { createModules } from './modules.js';
 import { DraftVault } from './drafts.js';
 import { setupGeographyForms } from './geography.js';
@@ -71,7 +71,7 @@ function collectPerson(form, photo, id = undefined) {
     roll_assistance: field(form, 'roll_assistance'),
     consent_private_at: now,
     consent_photo_at: photo ? now : null,
-    created_by: api.session.user.id
+    created_by: vault?.userId ?? api.session.user.id
   };
 }
 async function blobBase64(blob) {
@@ -91,7 +91,12 @@ async function renderDrafts() {
   const container = $('draftRows');
   container.replaceChildren();
   if (!vault) { container.textContent = 'Draft vault is locked.'; return; }
-  const drafts = await vault.list();
+  const owner=vault;
+  const drafts = await owner.list();
+  if(owner!==vault) return;
+  pendingAreas={};
+  for(const draft of drafts) tally(pendingAreas,draft.person);
+  paint();
   for (const draft of drafts) {
     const row = document.createElement('div'); row.className = 'record';
     const label = document.createElement('div');
@@ -160,7 +165,7 @@ async function refreshRecords(name = '') {
           await api.uploadPhoto(row.id, photo);
           message('recordMessage', `Photo attached to Awari record ${row.id}.`);
           await refreshRecords($('nameSearch').value);
-          await modules?.counts();
+          await modules?.counts(); refreshSummary();
         } catch (error) {
           message('recordMessage', `Photo attachment for ${row.id} failed: ${error.message}`, true);
           input.disabled = false;
@@ -234,6 +239,7 @@ $('loginForm').addEventListener('submit', async event => {
     $('signOut').hidden = false;
     await refreshRecords();
     await modules.load();
+    paint(); showTab('summary'); connection(); refreshSummary();
   } catch (error) {
     const invalidCredentials = error.status === 400 && /invalid login credentials/i.test(error.message);
     message('loginMessage', invalidCredentials
@@ -251,6 +257,10 @@ $('loginForm').addEventListener('submit', async event => {
 });
 
 $('signOut').addEventListener('click', async () => {
+  if(localOnly){location.reload();return;}
+  summary=null; pendingAreas=null; revision++;
+  $('draftRows').replaceChildren(); $('areaRows').replaceChildren();
+  $('filterArea').value=''; $('staffLabel').textContent='';
   if ($('editDialog').open) $('editDialog').close();
   clearPreview();
   clearRecordPhotos();
@@ -342,6 +352,8 @@ $('removePhoto').addEventListener('click', clearPreview);
 $('personForm').addEventListener('submit', async event => {
   event.preventDefault();
   const form = event.currentTarget;
+  if($('saveDraft').disabled)return;
+  if(localOnly || !navigator.onLine){ $('saveDraft').click(); return; }
   const button = $('savePerson');
   button.disabled = true;
   message('saveMessage', 'Checking and saving…');
@@ -369,7 +381,7 @@ $('personForm').addEventListener('submit', async event => {
     $('startCamera').disabled = true;
     applyScope();
     await refreshRecords();
-    await modules?.counts();
+    await modules?.counts(); refreshSummary();
     showTab('records');
     message('recordMessage', photoFailure
       ? `Record ${id} saved, but the photo needs review: ${photoFailure}`
@@ -391,23 +403,28 @@ $('unlockDrafts').addEventListener('click', async () => {
   try {
     vault = await DraftVault.unlock(api.session.user.id, input.value);
     input.value = '';
-    $('syncDrafts').disabled = false;
+    localStorage.setItem('awari.offline.user',vault.userId);
+    if(summary) await vault.snapshot(summary);
+    else summary=await vault.snapshot();
+    connection();
     await renderDrafts();
-    message('draftMessage', 'Local drafts unlocked for this session.');
+    message('draftMessage', 'Offline access enabled. Use Work offline with this passphrase after reopening.');
   } catch (error) { message('draftMessage', error.message, true); }
   finally { input.value = ''; }
 });
 $('saveDraft').addEventListener('click', async () => {
   const form = $('personForm');
   try {
-    if (!vault) throw new Error('Unlock local drafts first.');
+    if ($('savePerson').disabled)return;
+    if (!vault) throw new Error('Open Offline drafts and unlock with your local passphrase first. Return to Register to save this form.');
+    $('saveDraft').disabled=true;
     if (!form.reportValidity()) return;
     modules?.validateHousehold(form);
     if (currentPhotoBlob && !$('photoConsent').checked) throw new Error('Ask for separate photo permission first.');
     const photo = currentPhotoBlob ? await preparePhoto(currentPhotoBlob) : null;
     const id = crypto.randomUUID();
     await vault.save({
-      id, userId: api.session.user.id, savedAt: new Date().toISOString(),
+      id, userId: vault.userId, savedAt: new Date().toISOString(),
       person: collectPerson(form, photo, id),
       photoBase64: photo ? await blobBase64(photo) : null,
       photoObjectId: photo ? 'registration' : null
@@ -416,9 +433,11 @@ $('saveDraft').addEventListener('click', async () => {
     await renderDrafts();
     message('saveMessage', `Encrypted draft ${id} saved on this device. It is not yet on the server.`);
   } catch (error) { message('saveMessage', error.message, true); }
+  finally { $('saveDraft').disabled=false; }
 });
 $('syncDrafts').addEventListener('click', async () => {
-  const button = $('syncDrafts'); button.disabled = true;
+  const button = $('syncDrafts'); if(localOnly || syncing)return;
+  syncing=true; button.disabled = true;
   try {
     if (!vault || !navigator.onLine) throw new Error('Unlock drafts and connect to the internet first.');
     const drafts = await vault.list();
@@ -448,7 +467,7 @@ $('syncDrafts').addEventListener('click', async () => {
     await modules?.counts();
     message('draftMessage', `Synced ${completed} drafts. Remaining drafts stay encrypted on this device.`);
   } catch (error) { message('draftMessage', error.message, true); }
-  finally { button.disabled = !vault; }
+  finally { syncing=false; connection(); if(vault) await renderDrafts(); refreshSummary(); }
 });
 $('cancelEdit').addEventListener('click', () => $('editDialog').close());
 $('editForm').addEventListener('submit', async event => {
@@ -468,7 +487,90 @@ $('editForm').addEventListener('submit', async event => {
     $('editDialog').close();
     editingId = null;
     await refreshRecords();
-    await modules?.counts();
+    await modules?.counts(); refreshSummary();
     message('recordMessage','Correction saved and audited.');
   } catch (error) { message('editMessage',error.message,true); }
 });
+
+let localOnly=false, summary=null, pendingAreas=null, revision=0, syncing=false;
+const sum=groups=>Object.values(groups).reduce((n,g)=>n+g.count,0);
+function paint(){
+  const online=summary?.groups||{}, local=pendingAreas||{};
+  $('totalServer').textContent=summary?sum(online).toLocaleString():'Unknown';
+  $('totalLLG').textContent=summary?Object.values(online).filter(g=>g.area[2]!=='Unspecified').length:'Unknown';
+  $('totalLocal').textContent=pendingAreas?sum(local):'Locked';
+  $('asOf').textContent=summary?'Server totals as of '+new Date(summary.at).toLocaleString():'No saved server totals yet.';
+  const filter=$('filterArea').value.trim().toLowerCase();
+  const body=$('areaRows');body.replaceChildren();
+  const keys=[...new Set([...Object.keys(online),...Object.keys(local)])].sort((a,b)=>(online[b]?.count||0)-(online[a]?.count||0)||a.localeCompare(b));
+  for(const key of keys){
+    const [province,district,llg]=(online[key]||local[key]).area;
+    if(![province,district,llg].join(' ').toLowerCase().includes(filter)) continue;
+    const row=body.insertRow(), label=row.insertCell(), detail=document.createElement('small');
+    detail.textContent=district+' / '+province;
+    label.append(llg,detail);
+    row.insertCell().textContent=summary?(online[key]?.count||0).toLocaleString():'—';
+    row.insertCell().textContent=pendingAreas?(local[key]?.count||0):'—';
+  }
+  if(!body.rows.length) {
+    const cell=body.insertRow().insertCell();cell.colSpan=3;
+    cell.textContent=filter?'No matching locations.':'No LLG counts to display.';
+  }
+}
+function connection(){
+  const live=!localOnly && navigator.onLine;
+  $('network').textContent=localOnly?(navigator.onLine?'Connection available. Sign out, sign in online and unlock Offline drafts to sync.':'Offline workspace • Save encrypted drafts on this device.'):
+    live?'Online mode • Unlock Offline drafts to review and sync saved work.':'Offline • Unlock Offline drafts before saving. Server features require internet.';
+  $('network').classList.toggle('connected',live);
+  $('syncDrafts').disabled=!live || !vault || syncing;
+  $('reloadSummary').disabled=!live;
+  $('savePerson').textContent=live?'Save private record':'Save encrypted offline draft';
+  $('saveDraft').hidden=!live;
+  $('householdSelect').disabled=!live;
+  if(!live) $('householdSelect').value='';
+  for(const b of document.querySelectorAll('[data-tab]')){
+    if(!['register','summary','drafts'].includes(b.dataset.tab)) b.disabled=!live;
+  }
+  if(!live && !['register','summary','drafts'].some(id=>!$(id).hidden))showTab('summary');
+}
+async function refreshSummary(){
+  if(localOnly || !navigator.onLine || !api.session)return;
+  const seq=++revision;
+  $('asOf').textContent='Checking server totals…';
+  try{
+    const data=await areaSummary(api);
+    if(seq!==revision)return;
+    summary=data;paint();
+    if(vault) await vault.snapshot(data);
+  }catch(e){
+    if(seq===revision){paint();$('asOf').textContent+=' Refresh or offline copy failed. Retry when connected.';}
+  }
+}
+$('reloadSummary').onclick=refreshSummary;
+$('openQueue').onclick=()=>showTab('drafts');
+$('filterArea').oninput=paint;
+for(const name of ['online','offline'])window.addEventListener(name,()=>{
+  if($('workspace').hidden)return;
+  connection(); if(navigator.onLine)refreshSummary();
+});
+$('localLogin').onsubmit=async e=>{
+  e.preventDefault();
+  const key=$('localKey').value; $('localKey').value='';
+  const button=e.currentTarget.querySelector('button');
+  button.disabled=true;
+  try{
+    const uid=localStorage.getItem('awari.offline.user');
+    if(!uid)throw Error('Sign in online and unlock Offline drafts once on this device.');
+    const opened=await DraftVault.unlock(uid,key,true);
+    geographyForms=new Map(await setupGeographyForms([$('personForm')]));
+    summary=await opened.snapshot();
+    vault=opened; localOnly=true;
+    await renderDrafts();
+    applyScope(); $('staffLabel').textContent='Local drafts only';
+    $('householdSelect').disabled=true;
+    $('unlockDrafts').hidden=true; $('draftPassphrase').parentElement.hidden=true;
+    $('loginPanel').hidden=true; $('workspace').hidden=false; $('signOut').hidden=false;
+    showTab('summary');connection();
+  }catch(err){localOnly=false;vault?.lock();vault=null;message('loginMessage',err.message,true);}
+  finally{button.disabled=false;}
+};

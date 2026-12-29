@@ -170,3 +170,27 @@ export async function preparePhoto(file) {
     bitmap?.close();
   }
 }
+
+export function tally(groups, person, amount=1) {
+  const area=['province','district','llg'].map(k=>person[k]?.trim() || 'Unspecified');
+  const key=JSON.stringify(area.map(v=>v.toLowerCase()));
+  if(!groups[key]) groups[key]={area,count:0};
+  groups[key].count+=amount;
+}
+
+// Read only geography and the pagination cursor. Never cache the individual rows.
+export async function areaSummary(api) {
+  const groups={};
+  let cursor='';
+  for (;;) {
+    const params=new URLSearchParams({select:'id,province,district,llg',order:'id.asc',limit:'1000'});
+    if(cursor) params.set('id','gt.'+cursor);
+    const page=await (await api.request('/rest/v1/awari_people?'+params)).json();
+    if(!page.length) break;
+    for(const row of page) tally(groups,row);
+    const next=page.at(-1).id;
+    if(!next || next===cursor) throw new Error('Unable to complete registration count.');
+    cursor=next;
+  }
+  return {groups,at:Date.now()};
+}
