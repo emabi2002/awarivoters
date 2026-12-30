@@ -4,9 +4,9 @@ Private field registration prototype for the Awari team. This is separate from P
 
 ## Android APK · 0.10 pilot
 
-**[Download AwariVoters-Android.zip](https://github.com/emabi2002/awarivoters/actions/runs/52669375271/artifacts/18208367431)** · [View the verified build](https://github.com/emabi2002/awarivoters/actions/runs/52669375271)
+**[Download AwariVoters-Android.zip](https://github.com/emabi2002/awarivoters/actions/runs/52673748651/artifacts/18209056150)** · [View the verified build](https://github.com/emabi2002/awarivoters/actions/runs/52673748651)
 
-This build includes Single Ward, Multiple Wards and Entire LLG permissions.
+Build 13 restores the mobile layout and includes Single Ward, Multiple Wards and Entire LLG permissions.
 
 1. Sign in to GitHub. If the download does not start, open the verified build and select **AwariVoters-Android** under **Artifacts**.
 2. Extract the ZIP and open **AwariVoters.apk** on your Android phone. The file ending in `.sha256` is only for verification.
