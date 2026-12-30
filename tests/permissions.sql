@@ -31,12 +31,12 @@ CREATE OR REPLACE FUNCTION awari_private.is_admin()
  LANGUAGE sql
  STABLE SECURITY DEFINER
  SET search_path TO ''
-AS $$function$$
+AS $function$
   select exists (
     select 1 from public.awari_staff s
     where s.user_id = auth.uid() and s.active and s.role = 'admin'
   );
-$$function$$
+$function$
 ;
 create policy awari_staff_self on public.awari_staff for SELECT to authenticated using ((user_id = ( SELECT auth.uid() AS uid))) ;
 create policy awari_people_read on public.awari_people for SELECT to authenticated using ((EXISTS ( SELECT 1
