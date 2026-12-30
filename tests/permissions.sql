@@ -31,12 +31,12 @@ CREATE OR REPLACE FUNCTION awari_private.is_admin()
  LANGUAGE sql
  STABLE SECURITY DEFINER
  SET search_path TO ''
-AS $function$
+AS $$function$$
   select exists (
     select 1 from public.awari_staff s
     where s.user_id = auth.uid() and s.active and s.role = 'admin'
   );
-$function$
+$$function$$
 ;
 create policy awari_staff_self on public.awari_staff for SELECT to authenticated using ((user_id = ( SELECT auth.uid() AS uid))) ;
 create policy awari_people_read on public.awari_people for SELECT to authenticated using ((EXISTS ( SELECT 1
@@ -93,15 +93,15 @@ do $$declare item uuid;begin
  perform awari_recycle(item,false);
  assert (select count(*) from awari_people)=2;
 end$$;
-do $begin
+do $$begin
  begin perform awari_set_access(md5('2')::uuid,'officer',true,'{"province":"Hela","district":"Tari","llg":"Tebi"}');
  raise exception 'Missing ward accidentally granted all wards';
  exception when raise_exception then if sqlerrm not like 'Choose a ward%' then raise;end if;end;
-end$;
+end$$;
 insert into awari_people(province,district,llg,ward,created_by,full_name) values('Hela','Tari','Pori','A',auth.uid(),'Other LLG');
 select awari_set_access(md5('2')::uuid,'officer',true,'{"province":"Hela","district":"Tari","llg":"Tebi","all_wards":true}');
 select set_config('test.uid',md5('2'),true);
-do $begin
+do $$begin
  assert (select count(*) from awari_people)=2;
  assert (select count(*) from awari_areas)=2;
  insert into awari_households(province,district,llg,ward,created_by) values('Hela','Tari','Tebi','B',auth.uid());
@@ -112,9 +112,9 @@ do $begin
  begin insert into awari_people(province,district,llg,ward,created_by,full_name) values('Hela','Tari','Pori','A',auth.uid(),'Other');
  raise exception 'Wrong LLG insert allowed';exception when insufficient_privilege then null;end;
  begin perform awari_recycle(id,true) from awari_people;raise exception 'Delete allowed';exception when insufficient_privilege then null;end;
-end$;
+end$$;
 select set_config('test.uid',md5('1'),true);
 select awari_set_access(md5('2')::uuid,'officer',true,'{"province":"Hela","district":"Tari","llg":"Tebi","ward":"A"}');
 select set_config('test.uid',md5('2'),true);
-do $begin assert (select count(*) from awari_people)=1;assert (select count(*) from awari_areas)=1;end$;
+do $$begin assert (select count(*) from awari_people)=1;assert (select count(*) from awari_areas)=1;end$$;
 rollback;
