@@ -1,3 +1,5 @@
+import { allowed, groups, levels as scopeKeys, sameAccess, accessPanel, managementSummary } from './access.js';
+import { createAtlas } from './atlas.js';
 import { fieldWorkspace } from './field.js';
 import { config } from './config.js';
 import { AwariApi, preparePhoto, tally, areaSummary, deliverDraft } from './api.js';
@@ -10,7 +12,32 @@ if ('serviceWorker' in navigator) {
 }
 
 const $ = id => document.getElementById(id);
-let api, board;
+let api, board, control, managementMap;
+function applyAccess(){
+  const role=staff.role;
+  for(const btn of document.querySelectorAll('[data-tab]'))btn.hidden=!allowed(role,btn.dataset.tab);
+  for(const item of document.querySelectorAll('[data-admin]'))item.hidden=role!=='admin';
+  $('staffLabel').textContent=groups[role]+(role==='officer'?' • '+staff.llg+' / '+staff.ward:'');
+  if(role==='management'){
+    $('summary').append($('helaReport'));
+    $('totalLocal').parentElement.hidden=true;
+    $('openQueue').hidden=true;
+    $('areaCounts').querySelector('th:last-child').hidden=true;
+    $('areaCounts').nextElementSibling.hidden=true;
+    $('network').textContent='Management • Summary figures only';
+    managementMap=createAtlas(()=>summary,()=>({rows:[]}));
+  }
+}
+function restrictArea(form){
+  if(staff?.role!=='officer')return;
+  for(const level of scopeKeys)form.elements.namedItem(level).disabled=true;
+}
+function setOfficerArea(){
+  if(staff?.role==='officer')queueMicrotask(async()=>{
+    await geographyForms.get('personForm').setValues(staff);
+    restrictArea($('personForm'));
+  });
+}
 let staff;
 let modules;
 let currentPhotoUrl;
@@ -47,6 +74,8 @@ function clearRecordPhotos() {
   recordPhotoUrls = [];
 }
 function showTab(name) {
+  if(!staff || !allowed(staff.role,name))return;
+  if(name==='access')control?.load();
   if(name==='coverage'){board?.refresh();refreshSummary();}
   if (name !== 'register') stopCamera();
   document.querySelectorAll('.tab').forEach(tab => { tab.hidden = tab.id !== name; });
@@ -110,7 +139,7 @@ async function renderDrafts() {
       if (!window.confirm('Discard this encrypted local draft?')) return;
       await vault.delete(draft.id); await renderDrafts();
     });
-    row.append(label, remove); container.append(row);
+    row.append(label);if(staff?.role==='admin')row.append(remove); container.append(row);
   }
   if (!drafts.length) container.textContent = 'No local drafts for this staff account.';
 }
@@ -122,7 +151,7 @@ function applyScope() {
     input.value = '';
   }
   form.elements.namedItem('province').dispatchEvent(new Event('change'));
-  $('staffLabel').textContent = 'Pilot administrator';
+  setOfficerArea();
 }
 async function refreshRecords(name = '') {
   clearRecordPhotos();
@@ -187,7 +216,7 @@ async function refreshRecords(name = '') {
       $('reviewForm').elements.namedItem('note').focus();
     });
     detail.append(review);
-    if (staff?.role === 'admin') {
+    if (staff?.role==='admin'||staff?.role==='officer') {
       const edit = document.createElement('button');
       edit.type = 'button';
       edit.textContent = 'Correct record';
@@ -197,11 +226,15 @@ async function refreshRecords(name = '') {
         for (const name of ['full_name','phone','village','household_ref','roll_assistance']) {
           form.elements.namedItem(name).value = row[name] || '';
         }
-        await geographyForms.get('editForm').setValues(row);
+        await geographyForms.get('editForm').setValues(row);restrictArea(form);
         message('editMessage', '');
         $('editDialog').showModal();
       });
       detail.append(edit);
+      if(staff.role==='admin'){
+        const del=document.createElement('button');del.type='button';del.textContent='Delete';
+        del.onclick=()=>control.recycle(row);detail.append(del);
+      }
     }
     card.append(picture, detail);
     container.append(card);
@@ -227,10 +260,12 @@ async function authenticate(form,expected){
   const client=new AwariApi(config);
   const user=await client.signIn(field(form,'email'),form.elements.namedItem('password').value);
   const record=await client.staff();
-  if((expected && user.id!==expected) || !record?.active || record.role!=='admin' || record.user_id!==user.id){
+  if((expected && user.id!==expected) || !record?.active || !Object.hasOwn(groups,record.role) || record.user_id!==user.id){
     await client.signOut().catch(()=>{});
-    throw Error('Sign in with an active pilot administrator account.');
+    throw Error('This account has no active access. Contact the administrator.');
   }
+  if(expected && !sameAccess(staff,record)){await client.signOut().catch(()=>{});lockDevice();throw Error('Access changed. Sign in again.');}
+  staff=record;
   api=client;
   return user.id;
 }
@@ -253,20 +288,36 @@ $('loginForm').addEventListener('submit',async event=>{
       uid=deviceUser;
       if(!uid)throw Error('Connect to the internet for the first sign-in.');
     }
+    if(online && staff.role==='management'){
+      localStorage.removeItem('awari.offline.user');
+      form.reset();applyAccess();$('loginPanel').hidden=true;$('workspace').hidden=false;
+      $('lock').hidden=false;$('signOut').hidden=false;showTab('summary');
+      await refreshSummary();
+      setInterval(()=>{if(!document.hidden)refreshSummary();},60000);
+      return;
+    }
     const owner=await DraftVault.signIn(uid,email,password,online,$('previousKey').value);
     if(online){
+      await owner.fieldData('permission',{...staff,checked:Date.now()});
       await owner.resumeToken(api.session.refresh_token);
       localStorage.setItem('awari.offline.user',uid);
       navigator.storage?.persist?.().catch(()=>{});
     }else{
+      staff=await owner.fieldData('permission');
+      if(!staff?.active || !['admin','officer'].includes(staff.role) || staff.user_id!==uid)throw Error('Connect to verify access before continuing.');
       const token=await owner.resumeToken();
       api.session=token?{user:{id:uid},refresh_token:token,expires_at_ms:0}:null;
     }
     api.onRenew=next=>owner.resumeToken(next.refresh_token);
-    geographyForms=new Map(await setupGeographyForms([$('personForm'),$('areaForm'),$('editForm'),$('assignForm')]));
+    geographyForms=new Map(await setupGeographyForms([$('personForm'),$('areaForm'),$('editForm'),$('assignForm'),$('grantForm')]));
     vault=owner;
-    board=await fieldWorkspace(owner,()=>api,()=>pendingAreas?sum(pendingAreas):0,geographyForms.get('personForm'),()=>summary);
-    summary=await vault.snapshot().catch(()=>null);
+    applyAccess();
+    if(staff.role==='admin'){
+      control=accessPanel(()=>api,geographyForms.get('grantForm'),async()=>{await refreshRecords();await modules?.counts();await refreshSummary();});
+      board=await fieldWorkspace(owner,()=>api,()=>pendingAreas?sum(pendingAreas):0,geographyForms.get('personForm'),()=>summary);
+    }
+    const cached=await vault.snapshot().catch(()=>null);
+    summary=cached?.scope && sameAccess(staff,cached.scope)?cached:null;
     await renderDrafts();
     applyScope();form.reset();
     $('loginPanel').hidden=true;$('workspace').hidden=false;
@@ -289,7 +340,7 @@ $('renew').onsubmit=async event=>{
     api.onRenew=next=>owner.resumeToken(next.refresh_token);
     await api.onRenew(api.session);
     form.reset();form.hidden=true;failures=0;
-    modules?.dispose();modules=null;staff=null;
+    modules?.dispose();modules=null;
     schedule(100);
   }catch(e){message('renewError',e.message,true);}
   finally{btn.disabled=false;}
@@ -303,7 +354,7 @@ $('lock').onclick=lockDevice;
 $('signOut').onclick=async()=>{
   clearTimeout(retryTimer);
   api.onRenew=null;
-  await vault.resumeToken(null);
+  await vault?.resumeToken(null);
   if(navigator.onLine && api.session?.access_token)api.signOut().catch(()=>{});
   lockDevice();
 };
@@ -397,6 +448,7 @@ $('personForm').addEventListener('submit', async event=>{
     const photo = currentPhotoBlob ? await preparePhoto(currentPhotoBlob) : null;
     const id = crypto.randomUUID();
     const person=collectPerson(form,photo,id);
+    if(staff?.role==='officer' && !scopeKeys.every(k=>person[k]===staff[k]))throw Error('Use your allocated ward.');
     const assigned=board?.match(person);
     if(assigned)person.assignment_id=assigned.id;
     await vault.save({
@@ -406,7 +458,7 @@ $('personForm').addEventListener('submit', async event=>{
       photoObjectId: photo ? 'registration' : null
     });
     clearPreview(); form.reset(); $('startCamera').disabled = true; applyScope();
-    message('saveMessage',assigned?'Saved for '+assigned.officer+' • '+assigned.ward:board?.assigned()?'Saved without assignment credit. This ward does not match the device assignments.':'Registration saved on this device. No assignment loaded.');
+    message('saveMessage',staff?.role==='officer'?'Saved for '+staff.ward+'.':assigned?'Saved for '+assigned.officer+' • '+assigned.ward:board?.assigned()?'Saved without assignment credit. This ward does not match the device assignments.':'Registration saved on this device. No assignment loaded.');
     schedule(100);
     await renderDrafts().catch(()=>statusLine('Registration saved. Reopen Awari to check transfers.'));
   } catch (error) { message('saveMessage', error.message, true); }
@@ -416,7 +468,7 @@ $('syncDrafts').onclick=()=>drain(true);
 $('cancelEdit').addEventListener('click', () => $('editDialog').close());
 $('editForm').addEventListener('submit', async event => {
   event.preventDefault();
-  if (!editingId || staff?.role !== 'admin') return;
+  if (!editingId || !['officer','admin'].includes(staff?.role)) return;
   const form = event.currentTarget;
   const changes = {};
   for (const name of ['full_name','province','district','llg','ward','village','roll_assistance']) changes[name] = field(form,name);
@@ -439,7 +491,7 @@ $('editForm').addEventListener('submit', async event => {
 let reachable=false, summary=null, pendingAreas=null, revision=0, syncing=false;
 const sum=groups=>Object.values(groups).reduce((n,g)=>n+g.count,0);
 function paint(){
-  board?.paintMap?.();
+  board?.paintMap?.();managementMap?.();
   const online=summary?.groups||{}, local=pendingAreas||{};
   $('totalServer').textContent=summary?sum(online).toLocaleString():'Unknown';
   $('totalLLG').textContent=summary?Object.values(online).filter(g=>g.area[2]!=='Unspecified').length:'Unknown';
@@ -455,7 +507,7 @@ function paint(){
     detail.textContent=district+' / '+province;
     label.append(llg,detail);
     row.insertCell().textContent=summary?(online[key]?.count||0).toLocaleString():'—';
-    row.insertCell().textContent=pendingAreas?(local[key]?.count||0):'—';
+    if(staff?.role!=='management')row.insertCell().textContent=pendingAreas?(local[key]?.count||0):'—';
   }
   if(!body.rows.length) {
     const cell=body.insertRow().insertCell();cell.colSpan=3;
@@ -463,6 +515,10 @@ function paint(){
   }
 }
 function connection(){
+  if(staff?.role==='management'){
+    $('network').textContent=navigator.onLine?'Management • Summary figures only':'Offline • Last received totals';
+    if(navigator.onLine)refreshSummary();return;
+  }
   const live=reachable && navigator.onLine && !!api.session;
   $('network').textContent=live?'Connected • Automatic sync active':'Saving on this device • Transfers resume when connected';
   $('network').classList.toggle('connected',live);
@@ -479,11 +535,12 @@ async function refreshSummary(){
   const seq=++revision;
   $('asOf').textContent='Checking server totals…';
   try{
-    const data=await areaSummary(api);
+    const data=staff?.role==='management'?await managementSummary(api):await areaSummary(api);
     if(seq!==revision)return;
     summary=data;paint();
-    if(vault) await vault.snapshot(data);
+    if(vault) await vault.snapshot({...data,scope:staff});
   }catch(e){
+    if(staff?.role==='management' && [401,403].includes(e.status)){lockDevice();return;}
     if(seq===revision){paint();$('asOf').textContent+=' Refresh or offline copy failed. Retry when connected.';}
   }
 }
@@ -524,8 +581,10 @@ async function drain(manual){
   try{
     if(count || !reachable)statusLine('Checking connection to Awari…');
     const active=await api.staff();
-    if(!active?.active || active.role!=='admin' || active.user_id!==owner.userId)
-      throw Object.assign(Error('Access unavailable'),{status:403});
+    if(!active?.active || active.user_id!==owner.userId || (staff && !sameAccess(staff,active))){
+      await owner.fieldData('permission',null);await owner.resumeToken(null);lockDevice();return;
+    }
+    if(owner.fieldData)await owner.fieldData('permission',{...active,checked:Date.now()});
     if(owner!==vault)return;
     const restored=!reachable;
     reachable=true;staff=active;

@@ -101,7 +101,7 @@ export function createAtlas(getSummary,getBoard){
         const tile=add(tiles,'div','',tone(w.n));
         add(tile,'strong',fmt(w.n));add(tile,'div',w.name);
         const a=w.assignment;
-        add(tile,'small',a?a.officer+' • '+a.registrations+' / '+a.target+' credited'+(a.recorded_at?' • Checked in':''):'No active assignment');
+        if(!document.getElementById('summary').contains(grid))add(tile,'small',a?a.officer+' • '+a.registrations+' / '+a.target+' credited'+(a.recorded_at?' • Checked in':''):'No active assignment');
       }
     }
     if(!shown)add(grid,'p','No matching wards for this filter.');

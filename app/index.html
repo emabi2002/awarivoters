@@ -34,7 +34,7 @@
 <label>Email<input type="email" name="email" required autocomplete="username"></label>
 <label>Password<input type="password" name="password" required autocomplete="current-password"></label>
 <button type="submit">Resume transfers</button><p id="renewError" role="alert"></p></form>
-<nav class="tabs" aria-label="Workspace"><button data-tab="summary" class="active">Dashboard</button><button data-tab="coverage">Field coverage</button><button data-tab="register">Register</button><button data-tab="drafts">Transfers</button><button data-tab="records">Records</button><button data-tab="households">Household / Family Units</button><button data-tab="monitor">Desktop monitor</button><button data-tab="reviews">Review cases</button><button data-tab="roll">Common roll (later)</button><button data-tab="areas" data-admin hidden>Areas</button><button data-tab="audit" data-admin hidden>Audit</button><button data-tab="future">Future biometrics</button></nav>
+<nav class="tabs" aria-label="Workspace"><button data-tab="summary" class="active">Dashboard</button><button data-tab="access" data-admin hidden>User access</button><button data-tab="coverage">Field coverage</button><button data-tab="register">Register</button><button data-tab="drafts">Transfers</button><button data-tab="records">Records</button><button data-tab="households">Household / Family Units</button><button data-tab="monitor">Desktop monitor</button><button data-tab="reviews">Review cases</button><button data-tab="roll">Common roll (later)</button><button data-tab="areas" data-admin hidden>Areas</button><button data-tab="audit" data-admin hidden>Audit</button><button data-tab="future">Future biometrics</button></nav>
       <p id="staffLabel" class="muted"></p>
       <section id="summary" class="tab card">
 <h1>Registrations by LLG</h1>
@@ -136,7 +136,7 @@
       </section>
       <section id="records" class="tab card" hidden>
         <h1>Recent private records</h1>
-        <p id="recordMessage" class="feedback" role="status"></p>
+        <details data-admin hidden><summary>Deleted registrations</summary><button id="reloadBin" type="button">Show deleted records</button><div id="recycleBin"></div></details><p id="recordMessage" class="feedback" role="status"></p>
         <div class="search"><label>Exact name search<input id="nameSearch" autocomplete="off" placeholder="Enter the full name"></label><button id="searchButton" type="button">Search</button><button id="recentButton" type="button">Recent 50</button></div>
         <p class="muted">Search results are restricted to your assigned area. Similar names need human review.</p>
         <div id="recordRows" class="record-list"></div>
@@ -186,7 +186,24 @@
         <form id="areaForm"><div class="grid"><label>Province *<select name="province" required></select></label><label>District *<select name="district" required disabled></select></label><label>LLG *<select name="llg" required disabled></select></label><label>Ward *<select name="ward" required disabled></select></label><label>Village (optional)<input name="village"></label></div>
         <button class="primary">Add area</button><p id="areaMessage" class="feedback" role="status"></p></form><div id="areaRows"></div>
       </section>
-      <section id="audit" class="tab card" hidden><h1>Audit history</h1><p class="muted">Recent record and review events, visible only to administrators.</p><div id="auditRows"></div></section>
+      <section id="access" class="tab card" hidden>
+<h1>User access</h1>
+<p>Voter Registration Team members register and correct records within their ward. Management can view summary figures only. Administrators manage all functions.</p>
+<details><summary>Create a login</summary>
+<p>Use a verified officer email. The login stays unassigned until you save access below. No email is sent.</p>
+<form id="makeLogin"><div class="grid"><label>Login ID (email)<input type="email" name="email" autocomplete="off" required></label>
+<label>Initial password (12 or more characters)<input type="password" name="password" minlength="12" required autocomplete="new-password"></label></div>
+<button>Create login</button></form></details>
+<h2>Assign access</h2>
+<form id="grantForm">
+<div class="grid"><label>Login ID<select id="accounts" required></select></label>
+<label>Access group<select id="groupChoice" required><option value="">Select a group</option><option value="officer">Voter Registration Team</option><option value="management">Management</option><option value="admin">Administrator</option></select></label></div>
+<div class="grid" id="wardScope" hidden><label>Province<select name="province"></select></label><label>District<select name="district"></select></label><label>LLG<select name="llg"></select></label><label>Ward<select name="ward"></select></label></div>
+<label class="choice"><input id="enabledUser" type="checkbox">Active account</label>
+<button class="primary" id="saveGrant">Save access</button></form>
+<p id="grantNotice" role="status"></p><h2>Accounts</h2><button id="reloadAccounts">Refresh accounts</button><div id="roster"></div>
+</section>
+<section id="audit" class="tab card" hidden><h1>Audit history</h1><p class="muted">Recent record and review events, visible only to administrators.</p><div id="auditRows"></div></section>
       <section id="future" class="tab card" hidden>
         <h1>Future capture facilities</h1>
         <div class="grid"><div class="future"><h2>One fingerprint</h2><p>Reserved for a tested Bluetooth reader and central duplicate review. No fingerprint is collected.</p></div><div class="future"><h2>Iris</h2><p>Reserved for a dedicated iris camera and SDK if later justified. No eye image is collected.</p></div></div>

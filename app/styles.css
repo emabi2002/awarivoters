@@ -63,3 +63,5 @@ select:disabled{color:#667984;background-color:#f1f5f6;opacity:1}
 .wardTiles>div{padding:12px;border-radius:9px;overflow-wrap:anywhere}
 .wardTiles strong{font-size:1.35rem}
 #coverage .wardTiles small{margin-top:6px;color:inherit}
+
+#access summary,#records summary{cursor:pointer;font-weight:650;padding:12px 0}#roster p{border-top:1px solid #d5dfe2;padding:12px 0;overflow-wrap:anywhere}#grantNotice{color:#16566d;font-weight:600}#access h2{margin-top:24px}

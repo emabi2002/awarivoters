@@ -1,3 +1,4 @@
+import {sameAccess} from '../app/access.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -19,7 +20,7 @@ test('one save path, server unreachable while connected, automatic recovery',asy
   const api={session:{user:{id:'admin'}},staff:async()=>{
     if(!up)throw Error('timeout');return {active:true,user_id:'admin',role:'admin'};
   }};
-  const context=vm.createContext({
+  const context=vm.createContext({sameAccess,
     navigator:{onLine:true},window:{addEventListener(n,fn){events[n]=fn}},
     document:{getElementById:get,querySelectorAll:()=>[],addEventListener(){}},
     localStorage:{getItem:()=>null},AwariApi:class{constructor(){return api}},config:{},
