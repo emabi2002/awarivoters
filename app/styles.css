@@ -96,3 +96,6 @@ select:disabled{color:#667984;background-color:#f1f5f6;opacity:1}
   #areaCounts td:first-child{min-width:8rem}
   #wardChoices{grid-template-columns:minmax(0,1fr)}
 }
+
+.accountActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.accountActions button[aria-label^="Delete login"]{color:#9d291e;border-color:#ba6359}
