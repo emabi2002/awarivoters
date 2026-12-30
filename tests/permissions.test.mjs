@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {allowed,sameAccess,managementSummary} from '../app/access.js';
+import {matchesScope,allowed,sameAccess,managementSummary} from '../app/access.js';
 test('management uses aggregate endpoint only',async()=>{
  for(const tab of ['access','records','register','households','coverage','audit','roll','reviews','drafts'])assert.equal(allowed('management',tab),false);
  assert.ok(allowed('management','summary'));
@@ -17,4 +17,16 @@ test('registration access is ward specific and admin tabs stay restricted',()=>{
  for(const tab of ['records','register','drafts','households'])assert.ok(allowed('officer',tab));
  for(const tab of ['access','coverage','audit','roll']){assert.ok(!allowed('officer',tab));assert.ok(allowed('admin',tab));}
  assert.ok(!allowed('unknown','records'));
+});
+
+test('explicit whole LLG includes multiple wards but no neighbouring LLG or blank ward',()=>{
+ const officer={user_id:'test',active:true,role:'officer',province:'Hela',district:'Tari Pori',llg:'Tebi',ward:null};
+ const row={...officer,ward:'A'};
+ assert.ok(matchesScope(officer,row));
+ assert.ok(matchesScope(officer,{...row,ward:'B'}));
+ for(const k of ['province','district','llg'])assert.equal(matchesScope(officer,{...row,[k]:'Other'}),false);
+ assert.equal(matchesScope(officer,{...row,ward:''}),false);
+ assert.equal(matchesScope({...officer,ward:'B'},row),false);
+ assert.equal(matchesScope({...officer,ward:undefined},row),false);
+ assert.equal(sameAccess(officer,{...officer,ward:'A'}),false);
 });

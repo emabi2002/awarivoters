@@ -1,4 +1,4 @@
-import { allowed, groups, levels as scopeKeys, sameAccess, accessPanel, managementSummary } from './access.js';
+import { matchesScope, allowed, groups, levels as scopeKeys, sameAccess, accessPanel, managementSummary } from './access.js';
 import { createAtlas } from './atlas.js';
 import { fieldWorkspace } from './field.js';
 import { config } from './config.js';
@@ -17,7 +17,7 @@ function applyAccess(){
   const role=staff.role;
   for(const btn of document.querySelectorAll('[data-tab]'))btn.hidden=!allowed(role,btn.dataset.tab);
   for(const item of document.querySelectorAll('[data-admin]'))item.hidden=role!=='admin';
-  $('staffLabel').textContent=groups[role]+(role==='officer'?' • '+staff.llg+' / '+staff.ward:'');
+  $('staffLabel').textContent=groups[role]+(role==='officer'?' • '+staff.llg+' / '+(staff.ward??'All wards'):'');
   if(role==='management'){
     $('summary').append($('helaReport'));
     $('totalLocal').parentElement.hidden=true;
@@ -30,7 +30,7 @@ function applyAccess(){
 }
 function restrictArea(form){
   if(staff?.role!=='officer')return;
-  for(const level of scopeKeys)form.elements.namedItem(level).disabled=true;
+  for(const level of scopeKeys)form.elements.namedItem(level).disabled=!(level==='ward' && staff.ward===null && form.id==='personForm');
 }
 function setOfficerArea(){
   if(staff?.role==='officer')queueMicrotask(async()=>{
@@ -448,7 +448,7 @@ $('personForm').addEventListener('submit', async event=>{
     const photo = currentPhotoBlob ? await preparePhoto(currentPhotoBlob) : null;
     const id = crypto.randomUUID();
     const person=collectPerson(form,photo,id);
-    if(staff?.role==='officer' && !scopeKeys.every(k=>person[k]===staff[k]))throw Error('Use your allocated ward.');
+    if(staff?.role==='officer' && !matchesScope(staff,person))throw Error('Select a ward in your assigned area.');
     const assigned=board?.match(person);
     if(assigned)person.assignment_id=assigned.id;
     await vault.save({
@@ -458,7 +458,7 @@ $('personForm').addEventListener('submit', async event=>{
       photoObjectId: photo ? 'registration' : null
     });
     clearPreview(); form.reset(); $('startCamera').disabled = true; applyScope();
-    message('saveMessage',staff?.role==='officer'?'Saved for '+staff.ward+'.':assigned?'Saved for '+assigned.officer+' • '+assigned.ward:board?.assigned()?'Saved without assignment credit. This ward does not match the device assignments.':'Registration saved on this device. No assignment loaded.');
+    message('saveMessage',staff?.role==='officer'?'Saved for '+person.ward+'.':assigned?'Saved for '+assigned.officer+' • '+assigned.ward:board?.assigned()?'Saved without assignment credit. This ward does not match the device assignments.':'Registration saved on this device. No assignment loaded.');
     schedule(100);
     await renderDrafts().catch(()=>statusLine('Registration saved. Reopen Awari to check transfers.'));
   } catch (error) { message('saveMessage', error.message, true); }

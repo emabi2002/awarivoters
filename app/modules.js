@@ -139,6 +139,7 @@ export function createModules(api, staff, geographyForms = new Map()) {
       form.elements.namedItem(key).value = household[key];
     }
     await geographyForms.get('personForm')?.setValues(household);
+    if(staff.role==='officer')for(const key of ['province','district','llg','ward'])form.elements.namedItem(key).disabled=key!=='ward'||staff.ward!==null;
   }, {signal});
   function validateHousehold(form) {
     const id = field(form,'household_id');

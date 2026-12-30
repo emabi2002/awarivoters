@@ -188,7 +188,7 @@
       </section>
       <section id="access" class="tab card" hidden>
 <h1>User access</h1>
-<p>Voter Registration Team members register and correct records within their ward. Management can view summary figures only. Administrators manage all functions.</p>
+<p>Voter Registration Team members register and correct records in their assigned ward or across all wards of their assigned LLG. Management can view summary figures only. Administrators manage all functions.</p>
 <details><summary>Create a login</summary>
 <p>Use a verified officer email. The login stays unassigned until you save access below. No email is sent.</p>
 <form id="makeLogin"><div class="grid"><label>Login ID (email)<input type="email" name="email" autocomplete="off" required></label>
@@ -198,7 +198,7 @@
 <form id="grantForm">
 <div class="grid"><label>Login ID<select id="accounts" required></select></label>
 <label>Access group<select id="groupChoice" required><option value="">Select a group</option><option value="officer">Voter Registration Team</option><option value="management">Management</option><option value="admin">Administrator</option></select></label></div>
-<div class="grid" id="wardScope" hidden><label>Province<select name="province"></select></label><label>District<select name="district"></select></label><label>LLG<select name="llg"></select></label><label>Ward<select name="ward"></select></label></div>
+<div class="grid" id="wardScope" hidden><label>Registration access<select id="areaMode"><option value="ward">Single ward</option><option value="llg">Entire LLG (all wards)</option></select></label><label>Province<select name="province"></select></label><label>District<select name="district"></select></label><label>LLG<select name="llg"></select></label><label id="specificWard">Ward<select name="ward"></select></label></div>
 <label class="choice"><input id="enabledUser" type="checkbox">Active account</label>
 <button class="primary" id="saveGrant">Save access</button></form>
 <p id="grantNotice" role="status"></p><h2>Accounts</h2><button id="reloadAccounts">Refresh accounts</button><div id="roster"></div>

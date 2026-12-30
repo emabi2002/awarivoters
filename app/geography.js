@@ -191,7 +191,7 @@ export async function setupGeography(form) {
   return {
     async setValues(values) {
       const areaPath = Object.fromEntries(levels.map(level => [level, values[level] || '']));
-      if (levels.every(level => areaPath[level])) {
+      if (areaPath.province && areaPath.district && areaPath.llg) {
         addToTree(geography, areaPath);
         saveCustomItem(areaPath);
       }
