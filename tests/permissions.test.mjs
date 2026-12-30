@@ -30,3 +30,11 @@ test('explicit whole LLG includes multiple wards but no neighbouring LLG or blan
  assert.equal(matchesScope({...officer,ward:undefined},row),false);
  assert.equal(sameAccess(officer,{...officer,ward:'A'}),false);
 });
+test('multi-ward grants allow only the selected wards within one LLG',()=>{
+ const a={active:true,user_id:'test',role:'officer',province:'Hela',district:'Tari',llg:'Tebi',ward:'A',wards:['A','C']};
+ assert.ok(matchesScope(a,a));assert.ok(matchesScope(a,{...a,ward:'C'}));
+ assert.equal(matchesScope(a,{...a,ward:'B'}),false);
+ assert.equal(matchesScope(a,{...a,llg:'Other',ward:'C'}),false);
+ assert.equal(sameAccess(a,{...a,wards:['A','B']}),false);
+ assert.equal(sameAccess(a,{...a,wards:null}),false);
+});

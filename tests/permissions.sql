@@ -56,6 +56,7 @@ create policy awari_staff_admin_update on public.awari_staff for UPDATE to authe
 create policy awari_people_admin_correct on public.awari_people for UPDATE to authenticated using (awari_private.is_admin()) with check (awari_private.is_admin());
 \ir ../supabase/migrations/20261230030000_awari_roles.sql
 \ir ../supabase/migrations/20261230040000_awari_llg_or_ward_access.sql
+\ir ../supabase/migrations/20261230050000_awari_selected_wards.sql
 create trigger guard before update on awari_people for each row execute function public.awari_guard_person_update();
 insert into auth.users(id,email) select md5(i::text)::uuid,i||'@example.invalid' from generate_series(1,3)i;
 insert into awari_staff(user_id,role,active) values(md5('1')::uuid,'admin',true);
@@ -117,4 +118,27 @@ select set_config('test.uid',md5('1'),true);
 select awari_set_access(md5('2')::uuid,'officer',true,'{"province":"Hela","district":"Tari","llg":"Tebi","ward":"A"}');
 select set_config('test.uid',md5('2'),true);
 do $$begin assert (select count(*) from awari_people)=1;assert (select count(*) from awari_areas)=1;end$$;
+select set_config('test.uid',md5('1'),true);
+select awari_set_access(md5('2')::uuid,'officer',true,'{"province":"Hela","district":"Tari","llg":"Tebi","wards":["C","A","C"]}');
+do $$begin
+ assert (select wards from awari_users_scoped() where uid=md5('2')::uuid)=array['A','C'];
+ begin perform awari_set_access(md5('2')::uuid,'officer',true,'{"province":"Hela","district":"Tari","llg":"Tebi","wards":[]}');
+ raise exception 'Empty list accepted';exception when raise_exception then if sqlerrm not like 'Select at least two%' then raise;end if;end;
+end$$;
+select set_config('test.uid',md5('2'),true);
+do $$begin
+ assert (select count(*) from awari_people)=2;
+ assert (select count(*) from awari_areas)=1;
+ assert (select count(*) from awari_households)=0;
+ update awari_people set full_name='Allowed';
+ assert (select count(*) from awari_people where full_name='Allowed')=2;
+ insert into awari_people(province,district,llg,ward,created_by,full_name) values('Hela','Tari','Tebi','C',auth.uid(),'Permitted');
+ begin insert into awari_people(province,district,llg,ward,created_by,full_name) values('Hela','Tari','Tebi','B',auth.uid(),'Denied');
+ raise exception 'Unselected ward accepted';exception when insufficient_privilege then null;end;
+ begin perform awari_recycle(id,true) from awari_people;raise exception 'Deletion allowed';exception when insufficient_privilege then null;end;
+end$$;
+select set_config('test.uid',md5('1'),true);
+select awari_set_access(md5('2')::uuid,'officer',true,'{"province":"Hela","district":"Tari","llg":"Tebi","all_wards":true}');
+select set_config('test.uid',md5('2'),true);
+do $$begin assert (select count(*) from awari_people)=4;end$$;
 rollback;

@@ -158,6 +158,7 @@ export async function setupGeography(form) {
       select.value = value;
       renderChildrenFrom(level);
       closeAddBox();
+      if(form.id==='grantForm')select.dispatchEvent(new Event('change'));
     });
     cancel.addEventListener('click', () => {
       select.value = path[level];
@@ -203,8 +204,10 @@ export async function setupGeography(form) {
           clearOptions(select, `Select ${level === 'llg' ? 'LLG' : level}`);
           continue;
         }
-        const items = childrenFor(geography, path, level);
+        const limited=level==='ward' && form.id==='personForm' && Array.isArray(values.wards);
+        const items=limited?values.wards:childrenFor(geography,path,level);
         replaceOptions(select, items, `Select ${level === 'llg' ? 'LLG' : level}`);
+        if(limited)select.querySelector('option[value="'+ADD_VALUE+'"]')?.remove();
         select.value = values[level] || '';
         path[level] = select.value;
       }

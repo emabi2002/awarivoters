@@ -17,7 +17,7 @@ function applyAccess(){
   const role=staff.role;
   for(const btn of document.querySelectorAll('[data-tab]'))btn.hidden=!allowed(role,btn.dataset.tab);
   for(const item of document.querySelectorAll('[data-admin]'))item.hidden=role!=='admin';
-  $('staffLabel').textContent=groups[role]+(role==='officer'?' • '+staff.llg+' / '+(staff.ward??'All wards'):'');
+  $('staffLabel').textContent=groups[role]+(role==='officer'?' • '+staff.llg+' / '+(staff.wards?.join(', ')??staff.ward??'All wards'):'');
   if(role==='management'){
     $('summary').append($('helaReport'));
     $('totalLocal').parentElement.hidden=true;
@@ -30,11 +30,11 @@ function applyAccess(){
 }
 function restrictArea(form){
   if(staff?.role!=='officer')return;
-  for(const level of scopeKeys)form.elements.namedItem(level).disabled=!(level==='ward' && staff.ward===null && form.id==='personForm');
+  for(const level of scopeKeys)form.elements.namedItem(level).disabled=!(level==='ward' && (staff.ward===null || staff.wards?.length) && form.id==='personForm');
 }
 function setOfficerArea(){
   if(staff?.role==='officer')queueMicrotask(async()=>{
-    await geographyForms.get('personForm').setValues(staff);
+    await geographyForms.get('personForm').setValues(staff.wards?{...staff,ward:''}:staff);
     restrictArea($('personForm'));
   });
 }

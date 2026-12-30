@@ -84,7 +84,7 @@ export class AwariApi {
   async staff() {
     const userId = this.session?.user?.id;
     const params = new URLSearchParams({
-      select: 'user_id,role,province,district,llg,ward,active',
+      select: 'user_id,role,province,district,llg,ward,wards,active',
       user_id: `eq.${userId}`,
       limit: '1'
     });
