@@ -66,6 +66,38 @@ export function accessPanel(client,geo,refreshPeople){
     rebuild(row?.wards||[]);scope();
   }
   accounts.onchange=choose;role.onchange=scope;
+  async function edit(row){
+    accounts.value=row.uid;
+    await choose();
+    form.scrollIntoView({block:'start'});
+    role.focus();
+    info(row.access_role?'Review the group and save any changes.':'Choose a group and save access to activate this login.');
+  }
+  async function change(row,remove,button){
+    if(row.uid===client().session.user.id)return;
+    const action=remove?'Delete login':row.enabled?'Disable':'Enable';
+    const note=remove?' This cannot be undone. Registrations will be retained.':row.enabled?' Check that offline registrations have synced first.':' Restore the current group and area permissions.';
+    if(!confirm(action+' for '+row.email+'?'+note))return;
+    button.disabled=true;
+    try{
+      if(remove){
+        await client().request('/functions/v1/awari-delete-user',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:row.uid,email:row.email})});
+      }else{
+        const current=(await rpc(client(),'users_scoped')).find(u=>u.uid===row.uid);
+        if(!current||JSON.stringify(current)!==JSON.stringify(row))throw new Error('Account changed. Refresh accounts before continuing.');
+        const scope={};
+        if(row.access_role==='officer'){
+          Object.assign(scope,{province:row.province,district:row.district,llg:row.llg});
+          if(row.wards?.length)scope.wards=row.wards;
+          else if(row.ward===null)scope.all_wards=true;
+          else scope.ward=row.ward;
+        }
+        await rpc(client(),'set_access',{account_id:row.uid,access_role:row.access_role,enabled:!row.enabled,scope});
+      }
+      info(row.email+(remove?' deleted.':row.enabled?' disabled.':' enabled.'));
+      await load();
+    }catch(error){info(error.message);}finally{button.disabled=false;$('grantNotice').scrollIntoView({block:'nearest'});}
+  }
   async function load(selected=''){
     try{
       users=await rpc(client(),'users_scoped');
@@ -74,7 +106,19 @@ export function accessPanel(client,geo,refreshPeople){
         const self=row.uid===client().session.user.id;
         const option=new Option(row.email,row.uid);option.disabled=self;accounts.add(option);
         const p=document.createElement('p');
-        p.textContent=[row.email,groups[row.access_role]||'Unassigned',row.enabled?'Active':'Disabled',row.access_role==='officer'?levels.map(k=>k==='ward'&&row.wards?row.wards.join(', '):row[k]??'All wards').join(' / '):'',self?'Your account':''].filter(Boolean).join(' • ');
+        p.textContent=[row.email,groups[row.access_role],!row.access_role?'Awaiting assignment':row.enabled?'Active':'Disabled',row.access_role==='officer'?levels.map(k=>k==='ward'&&row.wards?row.wards.join(', '):row[k]??'All wards').join(' / '):'',self?'Your account':''].filter(Boolean).join(' • ');
+        if(!self){
+          const actions=document.createElement('span');actions.className='accountActions';
+          function add(title,run){
+            const button=document.createElement('button');button.type='button';button.textContent=title;
+            button.setAttribute('aria-label',title+' for '+row.email);
+            button.onclick=()=>run(button);actions.append(button);
+          }
+          add(row.access_role?'Edit access':'Assign and enable',()=>edit(row));
+          if(row.access_role)add(row.enabled?'Disable':'Enable',b=>change(row,false,b));
+          if(!row.enabled)add('Delete login',b=>change(row,true,b));
+          p.append(actions);
+        }
         $('roster').append(p);
       }
       accounts.value=users.find(u=>u.email.toLowerCase()===selected.toLowerCase())?.uid||'';
@@ -87,7 +131,7 @@ export function accessPanel(client,geo,refreshPeople){
     const email=f.elements.email.value.trim();
     try{
       await client().request('/functions/v1/awari-create-user',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:f.elements.password.value})});
-      f.reset();info('Login created. Choose a group and save access.');await load(email);
+      f.reset();info('Login created. Choose a group and save access.');await load(email);if(accounts.value)await edit(users.find(r=>r.uid===accounts.value));
     }catch(error){info(error.message);}finally{btn.disabled=false;}
   };
   form.onsubmit=async e=>{
