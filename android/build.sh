@@ -8,6 +8,11 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp"/{classes,dex,res/drawable-nodpi}
 node scripts/build.mjs
+# Reject missing base or responsive styles before packaging the pilot.
+for selector in ':root' '.shell' '.grid' '.tabs' '[hidden]' '@media' '#wardChoices'; do
+  grep -Fq "$selector" dist/styles.css || { echo "Missing CSS: $selector" >&2; exit 1; }
+done
+! grep -q '^undefined' dist/styles.css || exit 1
 cp dist/icons/awari-512.png "$tmp/res/drawable-nodpi/awari.png"
 aapt2 compile --dir "$tmp/res" -o "$tmp/res.zip"
 aapt2 link -I "$jarfile" -A dist --manifest android/AndroidManifest.xml -o "$tmp/base.apk" "$tmp/res.zip"
