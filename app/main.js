@@ -1,3 +1,4 @@
+import {historyPanel} from './history.js';
 import { matchesScope, allowed, groups, levels as scopeKeys, sameAccess, accessPanel, managementSummary } from './access.js';
 import { createAtlas } from './atlas.js';
 import { fieldWorkspace } from './field.js';
@@ -15,6 +16,8 @@ const $ = id => document.getElementById(id);
 let api, board, control, managementMap;
 function applyAccess(){
   const role=staff.role;
+  $('electionHistory').hidden=!['admin','management'].includes(role);
+  if(!$('electionHistory').hidden)historyPanel(()=>api);
   for(const btn of document.querySelectorAll('[data-tab]'))btn.hidden=!allowed(role,btn.dataset.tab);
   for(const item of document.querySelectorAll('[data-admin]'))item.hidden=role!=='admin';
   $('staffLabel').textContent=groups[role]+(role==='officer'?' • '+staff.llg+' / '+(staff.wards?.join(', ')??staff.ward??'All wards'):'');
