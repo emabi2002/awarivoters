@@ -5,7 +5,7 @@ const destination = join(process.cwd(), 'dist');
 await mkdir(join(destination, 'assets'), { recursive: true });
 await mkdir(join(destination, 'icons'), { recursive: true });
 await mkdir(join(destination, 'data'), { recursive: true });
-for (const name of ['main.js','access.js','field.js','atlas.js','api.js','modules.js','drafts.js','config.js','geography.js','styles.css']) {
+for (const name of ['main.js','history.js','access.js','field.js','atlas.js','api.js','modules.js','drafts.js','config.js','geography.js','styles.css']) {
   await cp(join('app', name), join(destination, name));
 }
 await cp(join('app','data','png-geolist.json'), join(destination,'data','png-geolist.json'));
