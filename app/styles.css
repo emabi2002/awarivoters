@@ -99,3 +99,12 @@ select:disabled{color:#667984;background-color:#f1f5f6;opacity:1}
 
 .accountActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .accountActions button[aria-label^="Delete login"]{color:#9d291e;border-color:#ba6359}
+
+#electionHistory{margin-top:18px;background:#f2f7f8;padding:14px;border-radius:10px;overflow-wrap:anywhere}
+#electionHistory summary{font-weight:700;color:#075c70;cursor:pointer;padding:10px 0}
+#histResults details{background:white;border-radius:8px;margin:10px 0;padding:10px}
+#histCurrent{border-left:4px solid #007765;padding-left:10px}
+#histCurrent small,.historicRow small{display:block;color:#435969}
+.historicRow{border-top:1px solid #d5e3e8;padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px}
+.historicRow progress,.historicRow small{grid-column:1/-1;width:100%;accent-color:#008575}
+@media(max-width:540px){.historicRow{grid-template-columns:minmax(0,1fr)}}
