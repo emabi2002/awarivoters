@@ -23,7 +23,7 @@ export function historyPanel(client){
   try{
    const [s,a,c]=await Promise.all([get({select:'*',source_path:'like.anu/*',order:'seat.asc'}),get({select:'province,seat,district,llg,source_path,status',source_path:'not.like.anu/*',order:'source_path.asc',limit:1000}),client().request('/rest/v1/rpc/awari_dashboard_totals',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(r=>r.json()).catch(()=>null)]);
    if(id!==seq)return;
-   if(!s.length||!a.length)throw Error('Historical returns unavailable.');
+   if(s.length!==118||a.length!==921)throw Error('Historical returns unavailable.');
    seats=s;areas=a;counts=c;stamp=new Date().toLocaleString();options(p,seats.map(x=>x.province),'All Papua New Guinea');update();
   }catch(e){if(id===seq)msg.textContent='History requires a connection and an authorised login. Reconnect and refresh.'}
  }
@@ -80,9 +80,18 @@ export function historyPanel(client){
     card.append(item);
    }
    const link=el('a',local?'PNGEC · preliminary return':'Terence Wood, ANU · PNG Election Results Database (2025)');
-   link.href=local?'https://results.pngec.picl.co.uk/'+row.source_path:'https://pngelections.devpolicy.org/datasets/';link.target='_blank';link.rel='noopener noreferrer';card.append(link);output.append(card);
+   link.href=local?'https://results.pngec.picl.co.uk/'+row.source_path:'https://pngelections.devpolicy.org/datasets/';link.target='_blank';link.rel='noopener noreferrer';card.append(link);
+   if(!local){
+    const ec=areas.find(a=>a.seat===row.seat&&a.source_path.includes('Election-'));
+    if(ec){
+     const original=el('a','PNGEC · preliminary seat return');
+     original.href='https://results.pngec.picl.co.uk/'+ec.source_path;original.target='_blank';original.rel='noopener noreferrer';
+     card.append(el('br'),original);
+    }
+   }
+   output.append(card);
   }
-  msg.textContent=shown?shown+' returns · '+total+' candidate entries · '+(local?'PNGEC preliminary figures':'ANU research dataset'):'No matching candidate entries.';
+  msg.textContent=shown?shown+(shown===1?' return · ':' returns · ')+total+' candidate entries · '+(local?'PNGEC preliminary figures':'ANU research dataset'):'No matching candidate entries.';
  }
  p.onchange=()=>{d.value=l.value='';update()};d.onchange=()=>{l.value='';update()};kind.onchange=l.onchange=draw;
  find.onchange=draw;$('histGo').onclick=draw;$('histReload').onclick=load;
