@@ -1,0 +1,18 @@
+name: Check public PNG results
+on:
+  push:
+    paths: ['.github/workflows/results.yml','scripts/results.py']
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install -q openpyxl xlrd beautifulsoup4 requests
+      - run: python scripts/results.py
