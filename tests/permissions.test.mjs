@@ -38,3 +38,19 @@ test('multi-ward grants allow only the selected wards within one LLG',()=>{
  assert.equal(sameAccess(a,{...a,wards:['A','B']}),false);
  assert.equal(sameAccess(a,{...a,wards:null}),false);
 });
+
+import {share,matchArea} from '../app/history.js';
+test('first preferences use local formal votes and keep missing results unknown',()=>{
+ assert.equal(share(118113,214106),'55.17%');
+ assert.equal(share(9027,13355),'67.59%');
+ assert.equal(share(null,100),'—');
+ assert.equal(share(0,100),'0.00%');
+ assert.equal(share(5,0),'—');
+});
+test('historical names match the right current area only',()=>{
+ const pori={province:'Hela',district:'Tari Pori',llg:'Pori'};
+ assert.ok(matchArea(pori,'Hela','Tari','PORI'));
+ assert.ok(!matchArea(pori,'Hela','Tari','TEBI'));
+ assert.ok(!matchArea(pori,'Madang','Bogia','PORI'));
+ assert.ok(matchArea({province:'Madang',district:'Bogia',llg:'Yawar'},'Madang','Bogia','YAWAR'));
+});
