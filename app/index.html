@@ -38,6 +38,18 @@
       <p id="staffLabel" class="muted"></p>
       <section id="summary" class="tab card">
 <h1>Registrations by LLG</h1>
+<details id="electionHistory" hidden>
+<summary>Historical results · 2022 general election</summary>
+<p>Compare registrations with historical participation. First-preference shares describe the 2022 count. They cannot predict a future result.</p>
+<div class="grid">
+<label>Province<select id="histProvince"></select></label>
+<label>District (2022)<select id="histDistrict"></select></label>
+<label>LLG<select id="histLlg"></select></label>
+<label>Ballot<select id="histKind"><option value="provincial">Provincial / Governor</option><option value="open">Open electorate</option></select></label></div>
+<label>Candidate or party<input type="search" id="histSearch" placeholder="Search within these results"></label>
+<button type="button" id="histGo" class="primary">Show results</button> <button type="button" id="histReload">Refresh history</button>
+<div id="histCurrent"></div><p id="histNotice" role="status"></p><div id="histResults"></div>
+</details>
 <div class="metrics"><div><strong id="totalServer">...</strong><span>Registered on server</span></div><div><strong id="totalLocal">Locked</strong><span>Pending on device</span></div><div><strong id="totalLLG">...</strong><span>LLGs with registrations</span></div></div>
 <p id="asOf" role="status"></p>
 <button id="reloadSummary">Refresh totals</button> <button id="openQueue">Transfers</button>
