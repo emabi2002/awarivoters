@@ -1,16 +1,16 @@
-import requests,io,openpyxl,bs4
-url='https://pngelections.devpolicy.org/datasets/'
+import requests,bs4,urllib.parse as up
+root='https://results.pngec.picl.co.uk/'
 def get(u):
- r=requests.get(u,timeout=45)
- r.raise_for_status()
- return r
-links=[a['href'] for a in bs4.BeautifulSoup(get(url).content,'html.parser').select('a[href]') if '.xls' in a['href'].lower()]
-print(links)
-book=openpyxl.load_workbook(io.BytesIO(get(links[-1]).content),read_only=True,data_only=True)
-for s in book:
- print('SHEET',s.title,s.max_row,s.max_column)
- for i,row in enumerate(s.values):
-  if i<3 or '2022' in str(row[:6]):
-   print(str(row)[:1100])
-   if i>=3:break
-  if i>60000:break
+ r=requests.get(u,timeout=25);r.raise_for_status()
+ return bs4.BeautifulSoup(r.content,'html.parser')
+def show(u):
+ s=get(u)
+ print('PAGE',u,s.title.get_text(strip=True),[(a.get_text(strip=True),a['href']) for a in s.select('a[href]')][:16])
+ for t in s.select('table'):
+  print('TABLE',t.get('id'),[r.get_text('|',strip=True) for r in t.select('tr')[:2]])
+ return s
+u=root+'121/Election-121.html'
+for n in ['TARI','PORI',None]:
+ s=show(u)
+ if n:u=up.urljoin(u,next(a['href'] for a in s.select('a[href]') if a.get_text(strip=True)==n))
+show(root)
