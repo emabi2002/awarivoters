@@ -10,6 +10,7 @@ for (const name of ['main.js','history.js','access.js','field.js','atlas.js','ap
 }
 await cp(join('app','data','png-geolist.json'), join(destination,'data','png-geolist.json'));
 await cp(join('app','data','README.md'), join(destination,'data','README.md'));
+for(let i=0;i<22;i++)await cp(join('app','data','areas-'+i+'.json'),join(destination,'data','areas-'+i+'.json'));
 const html = await readFile(join('app','index.html'), 'utf8');
 await writeFile(join(destination, 'index.html'), html.replaceAll('../assets/', 'assets/'));
 await cp(join('assets','awari-portrait-transparent.png'), join(destination,'assets','awari-portrait-transparent.png'));

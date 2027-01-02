@@ -120,3 +120,26 @@ select:disabled{color:#667984;background-color:#f1f5f6;opacity:1}
 #provinceList strong{margin-left:auto}
 #provinceList button[aria-pressed=true]{border:2px solid #07827b}
 #histResults details{border:1px solid #d5e3e8}
+
+.shell{max-width:none;width:100%;padding-inline:clamp(12px,2.6vw,68px)}
+header{padding-inline:clamp(12px,2.6vw,68px)}
+.tabs{flex-wrap:wrap}
+#helaMap svg{max-width:none}
+.historyColumns>*{min-width:0}
+#provincePlot[data-local]{width:100%;min-width:0;max-height:66vh;display:block;aspect-ratio:1.5}
+#localControls button{margin:4px}
+#localCredit{margin-top:8px}
+#mapStats{line-height:1.5}
+#histResults summary{line-height:1.5}
+#provinceList button:hover,#provinceList button:focus-visible{background:#d4eeeb}
+@media(min-width:1050px){
+ .historyFilters{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .historyColumns{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(340px,1fr);gap:clamp(18px,2vw,40px);align-items:start}
+ .resultColumn{padding-left:18px;border-left:1px solid #cae0e5}
+ .resultColumn h2{margin-top:12px}
+ #histResults{max-height:78vh;overflow:auto}
+ #provincePlot{min-width:0}
+ #provinceList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .tabs button{flex:1 1 auto}
+ .card.login{max-width:540px}
+}

@@ -67,3 +67,18 @@ test('2022 map separates ballots, partial coverage, zero shares and missing data
  assert.deepEqual([open.total,open.ratio,open.complete,open.seats],[500,0,1,2]);
  assert.ok(allowed('management','history')&&allowed('admin','history')&&!allowed('officer','history'));
 });
+
+import {localScore} from '../app/history.js';
+import {readFileSync} from 'node:fs';
+test('district polygons and LLG keys remain unique and scoped',()=>{
+ const maps=Array.from({length:22},(_,i)=>JSON.parse(readFileSync('app/data/areas-'+i+'.json','utf8')));
+ const districts=maps.flatMap(m=>m.districts);assert.equal(new Set(districts.map(r=>r[0])).size,96);
+ for(const m of maps){
+  for(const [d,l,x,y,path] of [...m.districts,...m.llgs]){
+   assert.ok(m.districts.some(v=>v[0]===d)&&Number.isFinite(x)&&Number.isFinite(y)&&path.startsWith('M'));
+  }
+ }
+ const row={status:'ok',formal:100,candidates:[['Test Name','Ind',24],['Other','Ind',0]]};
+ assert.equal(localScore(row,'test name'),24);assert.equal(localScore(row,'Other'),0);
+ assert.equal(localScore(row,'Unknown'),null);assert.equal(localScore({...row,status:'check'},'Test Name'),null);
+});

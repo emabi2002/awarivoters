@@ -27,7 +27,22 @@ export function historyPanel(client){
   throw Error('Too many returns.');
  }
  const get=async params=>(await client().request('/rest/v1/awari_results_2022?'+new URLSearchParams(params))).json();
- async function load(){
+const localCache=new Map();
+ const candidate=$('mapCandidate');
+ async function localRows(province,open,district){
+  const key=JSON.stringify([province,open,open?district:'']);
+  if(!localCache.has(key)){
+   const params={select:'seat,district,llg,candidates,source_path,status,formal',province:'eq.'+province,source_path:'not.like.anu/*',seat:open?'like.* Open':'not.like.* Open',order:'source_path.asc'};
+   if(open&&district)params.district='eq.'+district;
+   localCache.set(key,pages(params).catch(e=>{localCache.delete(key);throw e}));
+  }
+  return localCache.get(key);
+ }
+ $('mapBack').onclick=()=>{p.value=d.value=l.value=candidate.value=find.value='';update()};
+ $('districtBack').onclick=()=>{d.value=l.value='';update()};
+ candidate.onchange=()=>{find.value='';draw()};
+  async function load(){
+  localCache.clear();
   const id=++seq;msg.textContent='Loading 2022 results…';output.replaceChildren();live.replaceChildren();
   try{
    const [s,a,c]=await Promise.all([pages({select:'*',source_path:'like.anu/*',order:'seat.asc'}),pages({select:'province,seat,district,llg,source_path,status',source_path:'not.like.anu/*',order:'source_path.asc'}).catch(()=>[]),client().request('/rest/v1/rpc/awari_dashboard_totals',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(r=>r.json()).catch(()=>null)]);
@@ -59,7 +74,36 @@ export function historyPanel(client){
  async function draw(){
   const id=++seq;current();output.replaceChildren();
   const open=kind.value==='open';
-  plot(seats,open,party.value,p.value,name=>{p.value=name;d.value=l.value=find.value='';update()});
+const isLocal=!!p.value;
+  $('localControls').hidden=!isLocal;$('partyField').hidden=$('nationalNote').hidden=isLocal;
+  $('districtBack').hidden=!d.value;
+  $('listTitle').textContent=isLocal?(d.value?'LLG figures':'District figures'):'All 22 provinces · votes and percentages';
+  $('scoreList').open=isLocal;
+  $('localCredit').textContent='';
+  const svg=$('provincePlot');svg.parentElement.hidden=false;svg.replaceChildren();$('provinceList').replaceChildren();
+  let selectedName='';
+  if(isLocal){
+   $('mapStats').textContent='Loading '+p.value+'…';$('mapKey').textContent='';
+   const prov=p.value,dist=d.value;
+   try{
+    const [results,geo]=await Promise.all([localRows(prov,open,dist),getBoundaries(prov)]);
+    if(id!==seq)return;
+    const canPick=!open||!!dist;
+    const names=results.filter(r=>!r.llg&&(!r.district||open)).flatMap(r=>r.candidates.map(c=>c[0]));
+    options(candidate,canPick?names:[],canPick?'All candidates':'Choose an Open district first');
+    candidate.disabled=!canPick||!names.length;
+    selectedName=candidate.value;
+    localMap(prov,dist,l.value,geo,results,selectedName,area=>{
+     if(dist)l.value=area;
+     else{d.value=area;l.value=''}
+     find.value='';update();
+    });
+   }catch(e){if(id!==seq)return;$('mapStats').textContent='Map unavailable. Refresh history when connected.'}
+  }else{
+   svg.removeAttribute('data-local');svg.setAttribute('viewBox','25 135 1130 780');svg.setAttribute('aria-label','PNG province map');
+   plot(seats,open,party.value,p.value,name=>{p.value=name;d.value=l.value=find.value=candidate.value='';update()});
+  }
+
   if(!areas.length&&d.value&&!open){msg.textContent='Local reports unavailable. Refresh history.';return}
   const match=x=>(!p.value||x.province===p.value)&&Boolean(x.seat.endsWith(' Open'))===open;
   let pool=seats.filter(x=>match(x)&&(!open||!d.value||x.district===d.value));
@@ -77,8 +121,8 @@ export function historyPanel(client){
   for(const row of pool){
    const valid=row.status==='ok'&&row.formal>0;
    const all=[...row.candidates].sort((a,b)=>(b[2]??-1)-(a[2]??-1));
-   const items=all.filter(v=>!q||[v[0],v[1],partyLabel(v[1])].join(' ').toLowerCase().includes(q));
-   if(q&&!items.length)continue;
+   const items=all.filter(v=>(!selectedName||norm(v[0])===norm(selectedName))&&(!q||[v[0],v[1],partyLabel(v[1])].join(' ').toLowerCase().includes(q)));
+   if((q||selectedName)&&!items.length)continue;
    shown++;total+=items.length;
    const card=el('details');card.open=pool.length===1||!!q||!!p.value;
    const winner=all.find(x=>x[4]);
@@ -104,9 +148,9 @@ export function historyPanel(client){
    }
    output.append(card);
   }
-  msg.textContent=shown?shown+(shown===1?' return · ':' returns · ')+total+' candidate entries · '+(local?'PNGEC preliminary figures':'ANU research dataset'):'No matching candidate entries.';
+  msg.textContent=shown?shown+(shown===1?' return · ':' returns · ')+total+(total===1?' candidate entry · ':' candidate entries · ')+(local?'PNGEC preliminary figures':'ANU research dataset'):'No exact candidate match in this return. Clear the selection to see all names.';
  }
- p.onchange=()=>{d.value=l.value='';update()};d.onchange=()=>{l.value='';update()};kind.onchange=l.onchange=draw;
+ p.onchange=()=>{candidate.value=find.value=d.value=l.value='';update()};d.onchange=()=>{if(kind.value==='open')candidate.value='';l.value='';update()};kind.onchange=()=>{candidate.value=find.value='';draw()};l.onchange=draw;
  find.onchange=draw;$('histGo').onclick=draw;$('histReload').onclick=load;
  party.onchange=draw;
  return ()=>seats.length?draw():load();
@@ -160,4 +204,71 @@ function plot(seats,open,party,selected,choose){
   const icon=svg('svg',{width:14,height:14});icon.append(svg('rect',{width:14,height:14,fill:paint(r)}));
   b.append(icon,el('span',r.code+' · '+r.name),el('strong',figures(r)));b.onclick=()=>choose(r.name);list.append(b);
  }
+}
+const outlinesByProvince=new Map();
+function getBoundaries(prov){
+ if(!outlinesByProvince.has(prov)){
+  const id=shapes.findIndex(row=>row[0]===prov);
+  outlinesByProvince.set(prov,fetch('./data/areas-'+id+'.json').then(r=>r.json()).catch(e=>{outlinesByProvince.delete(prov);throw e}));
+ }
+ return outlinesByProvince.get(prov);
+}
+export function localScore(row,name){
+ if(!row||row.status!=='ok'||!row.formal)return null;
+ if(!name)return row.formal;
+ const matched=row.candidates.filter(c=>norm(c[0])===norm(name));
+ return matched.length===1&&Number.isInteger(matched[0][2])?matched[0][2]:null;
+}
+function localMap(province,district,llg,geo,results,name,choose){
+ const chart=$('provincePlot'),list=$('provinceList');
+ const rows=results.filter(r=>district?r.district===district&&!!r.llg:!!r.district&&!r.llg);
+ const key=r=>district?r.llg:r.district;
+ const data=rows.map(r=>({area:key(r),votes:localScore(r,name),formal:r.formal})).sort((a,b)=>a.area.localeCompare(b.area));
+ const parts=district?geo.llgs.filter(g=>g[0]===district):geo.districts;
+ const max=Math.max(1,...data.map(r=>r.votes||0));
+ const colour=r=>!r||r.votes==null?'#bdc9cf':colours[Math.ceil(4*r.votes/(name?r.formal:max))];
+ const number=r=>!r||r.votes==null?'Unavailable':fmt(r.votes)+(name?' · '+share(r.votes,r.formal):' votes');
+ const title=[province,district,llg].filter(Boolean).join(' / ');
+ const overall=results.find(r=>r.district===district&&r.llg===llg);
+ const stats=overall?number({votes:localScore(overall,name),formal:overall.formal}):'';
+ $('mapStats').textContent=[title,name||'All first preferences',stats,'PNGEC preliminary'].filter(Boolean).join(' · ');
+ $('mapKey').textContent=(name?'Darker shading means a higher first-preference share.':'Darker shading means more first preferences.')+' Grey means unavailable. Select a numbered area or use the list. PNGEC preliminary counts can differ from the ANU seat figures.';
+ chart.setAttribute('aria-label',title+' 2022 results');chart.setAttribute('data-local','');
+ const draw=(tag,attrs,label)=>{
+  const obj=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [k,v] of Object.entries(attrs))obj.setAttribute(k,v);
+  if(label)obj.textContent=label;
+  return obj;
+ };
+ let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
+ for(const part of parts)for(const match of part[4].matchAll(/(\d+),(\d+)/g)){
+  const x=+match[1],y=+match[2];left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x);bottom=Math.max(bottom,y);
+ }
+ const size=Math.max(right-left,bottom-top)/47;
+ const labels=[];
+ if(parts.length){
+  chart.setAttribute('viewBox',[left-size*2,top-size*2,right-left+size*4,bottom-top+size*4].join(' '));
+  for(const [d,l,x,y,path] of parts){
+   const area=district?l:d;
+   const i=data.findIndex(r=>r.area===area),row=data[i];
+   const poly=draw('path',{d:path,fill:colour(row),'fill-rule':'evenodd',stroke:llg&&llg===area?'#e15d00':'white','stroke-width':llg&&llg===area?3:1.2,'vector-effect':'non-scaling-stroke'});
+   poly.append(draw('title',{},area+' · '+number(row)));chart.append(poly);
+   if(!row)continue;
+   poly.onclick=()=>choose(area);
+   const g=draw('g',{});g.onclick=poly.onclick;
+   g.append(draw('circle',{cx:x,cy:y,r:size*1.22,fill:llg===area?'#ffcd75':'#fff',stroke:'#426578','stroke-width':size*.06}),draw('text',{x,y:y+size*.49,'font-size':size*1.52,'font-weight':700,'text-anchor':'middle',fill:'#11364b'},String(i+1)));
+   labels.push(g);
+  }
+  chart.append(...labels);
+ }
+ chart.parentElement.hidden=!parts.length;
+ const missing=[];
+ data.forEach((r,i)=>{
+  const b=el('button');b.type='button';b.setAttribute('aria-pressed',String(llg===r.area));
+  const mapped=parts.some(g=>(district?g[1]:g[0])===r.area);
+  if(!mapped)missing.push(r.area);
+  b.append(el('span',(i+1)+'. '+r.area+(mapped?'':' · list only')),el('strong',number(r)));
+  b.onclick=()=>choose(r.area);list.append(b);
+ });
+ $('localCredit').textContent=(missing.length?missing.length+' areas have no matched boundary. ':'')+'Indicative boundaries only. '+(district?'LLGs from PNG NSO / OCHA.':'Districts from ANU CartoGIS, 2022.');
 }

@@ -48,20 +48,21 @@
 <section id="history" class="tab card" hidden><div id="electionHistory">
 <h1>2022 election results</h1>
 <p>Compare registrations with historical participation. First-preference shares describe the 2022 count. They cannot predict a future result.</p>
-<div class="grid">
+<div class="grid historyFilters">
 <label>Province<select id="histProvince"></select></label>
 <label>District (2022)<select id="histDistrict"></select></label>
 <label>LLG<select id="histLlg"></select></label>
 <label>Ballot<select id="histKind"><option value="provincial">Provincial / Governor</option><option value="open">Open electorate</option></select></label></div>
-<label>Map by party<select id="histParty"><option value="">All candidates</option></select></label>
+<div class="historyColumns"><div class="mapColumn"><label id="partyField">Map by party<select id="histParty"><option value="">All candidates</option></select></label>
+<div id="localControls" hidden><button type="button" id="mapBack">All provinces</button> <button type="button" id="districtBack">All districts</button><label>Map by candidate<select id="mapCandidate"></select></label></div>
 <strong id="mapStats"></strong><div class="mapScroll"><svg id="provincePlot" viewBox="25 135 1130 780" role="img" aria-label="PNG provincial first preference map"></svg></div>
-<p id="mapKey"></p><small>Province totals use the selected ballot across the whole province. District and LLG filters apply to the returns below. Independent candidates are grouped separately.</small>
-<details><summary>All 22 provinces · votes and percentages</summary><div id="provinceList"></div></details>
-<small>Boundaries simplified from PNG NSO / OCHA ROAP via <a href="https://www.geoboundaries.org/" target="_blank" rel="noopener">geoBoundaries</a> · <a href="https://creativecommons.org/licenses/by/3.0/igo/" target="_blank" rel="noopener">CC BY 3.0 IGO</a></small>
-<h2>Candidate results</h2>
+<p id="mapKey"></p><small id="nationalNote">Province totals use the selected ballot across the whole province. District and LLG filters apply to the returns below. Independent candidates are grouped separately.</small>
+<details id="scoreList"><summary id="listTitle">All 22 provinces · votes and percentages</summary><div id="provinceList"></div></details>
+<small><a href="https://pngelections.devpolicy.org/electorate-maps/" target="_blank" rel="noopener">ANU CartoGIS district outlines</a> · Other boundaries simplified from PNG NSO / OCHA ROAP via <a href="https://www.geoboundaries.org/" target="_blank" rel="noopener">geoBoundaries</a> · <a href="https://creativecommons.org/licenses/by/3.0/igo/" target="_blank" rel="noopener">CC BY 3.0 IGO</a></small>
+<div id="localCredit" class="muted"></div></div><div class="resultColumn"><h2>Candidate results</h2>
 <label>Candidate or party<input type="search" id="histSearch" placeholder="Search within these results"></label>
 <button type="button" id="histGo" class="primary">Show results</button> <button type="button" id="histReload">Refresh history</button>
-<div id="histCurrent"></div><p id="histNotice" role="status"></p><div id="histResults"></div>
+<div id="histCurrent"></div><p id="histNotice" role="status"></p><div id="histResults"></div></div></div>
 </div></section>
 <section id="coverage" class="tab card" hidden>
 <h1>Field coverage</h1>
