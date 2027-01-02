@@ -1,0 +1,48 @@
+name: Check responsive results
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/results-layout.yml','app/history.js','app/styles.css','app/index.html']
+permissions:
+  contents: read
+jobs:
+  layout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          node scripts/build.mjs
+          pip install -q playwright
+          python -m http.server 8090 --bind 127.0.0.1 --directory dist >/dev/null 2>&1 &
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          import shutil
+          with sync_playwright() as p:
+            browser=p.chromium.launch(executable_path=shutil.which('google-chrome'))
+            page=browser.new_page()
+            page.route('**/main.js',lambda route:route.fulfill(body='',content_type='text/javascript'))
+            page.goto('http://127.0.0.1:8090/')
+            page.evaluate("""async ()=>{
+              for(const el of document.querySelectorAll('.tab,#loginPanel'))el.hidden=el.id!=='history';
+              document.querySelector('#workspace').hidden=false;
+              const {historyPanel}=await import('./history.js');
+              const seat={province:'Madang',district:'',llg:'',seat:'Madang Provincial',status:'ok',formal:10,candidates:[['Example','Independent',10]],source_path:'anu/madang'};
+              const data=[{...seat,source_path:'a'},{...seat,seat:'Bogia Open',district:'Bogia',source_path:'b'},{...seat,district:'Bogia',source_path:'c'},{...seat,district:'Bogia',llg:'YAWAR',source_path:'d'}];
+              const api={request:async path=>({json:async()=>path.includes('offset=500')||path.includes('rpc/')||/offset=[1-9]/.test(path)?[]:path.includes('source_path=like')?[seat,data[1]]:data.filter(r=>!path.includes('province=eq')||r!==data[1])})};
+              await historyPanel(()=>api)();
+            }""")
+            page.select_option('#histProvince','Madang')
+            page.wait_for_selector('#provincePlot[data-local] path',timeout=5000)
+            page.select_option('#mapCandidate','Example')
+            page.select_option('#histDistrict','Bogia')
+            page.wait_for_function("document.querySelector('#mapStats').textContent.includes('Bogia')")
+            assert page.locator('#provincePlot path').count()==3
+            for w in [390,768,1080,1440,1920]:
+              page.set_viewport_size({'width':w,'height':940})
+              width,scroll,side=page.evaluate("""()=>[document.querySelector('.shell').offsetWidth,document.documentElement.scrollWidth,document.querySelector('.resultColumn').offsetLeft>document.querySelector('.mapColumn').offsetLeft]""")
+              print('VIEW',w,width,scroll,side)
+              assert width>=w*.95 and scroll<=w and side==(w>=1050)
+          PY
