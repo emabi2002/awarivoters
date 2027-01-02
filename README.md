@@ -2,11 +2,11 @@
 
 Private field registration prototype for the Awari team. This is separate from Papua New Guinea Electoral Commission enrolment and cannot change the official roll.
 
-## Android APK · 0.13 pilot
+## Android APK · 0.14 pilot
 
-**[Download AwariVoters-Android.zip](https://github.com/emabi2002/awarivoters/actions/runs/53220310093/artifacts/18432694688)** · [View the verified build](https://github.com/emabi2002/awarivoters/actions/runs/53220310093)
+**[Download AwariVoters-Android.zip](https://github.com/emabi2002/awarivoters/actions/runs/53222144679/artifacts/18433829863)** · [View the verified build](https://github.com/emabi2002/awarivoters/actions/runs/53222144679)
 
-Version 0.13 adds 2022 Results and the provincial party map for administrators and management. In User access, choose Assign and enable, select a group and save access. Disable accounts before deleting logins. Registration permissions include Single Ward, Multiple Wards and Entire LLG permissions.
+Version 0.14 adds a full-width desktop layout and district and LLG candidate maps for administrators and management. In User access, choose Assign and enable, select a group and save access. Disable accounts before deleting logins. Registration permissions include Single Ward, Multiple Wards and Entire LLG permissions.
 
 1. Sign in to GitHub. If the download does not start, open the verified build and select **AwariVoters-Android** under **Artifacts**.
 2. Extract the ZIP and open **AwariVoters.apk** on your Android phone. The file ending in `.sha256` is only for verification.
@@ -36,3 +36,9 @@ Run `npm run build` and `npm test` from the repository root. The build writes `d
 The 2022 snapshot stores 118 seat returns from Terence Wood (2025), [PNG Election Results Database](https://pngelections.devpolicy.org/datasets/), ANU. This research dataset is distinct from the 921 [PNGEC provisional reports](https://results.pngec.picl.co.uk/). The report levels overlap. Never sum the different levels or ballot types. A candidate entry is one contest, not necessarily a unique individual.
 
 Seat arrays contain name, party, first preferences, final tally when reported, elected flag and reported first-preference rank. Local arrays contain name, party and first preferences. The app computes shares against the same return's first preferences. Flagged totals and missing ward returns are not zeros. The history panel requires a connection. Registration aggregates are fetched separately and do not measure voting intention. Name matching does not resolve changes to boundaries.
+
+### Geographic detail
+
+Select 2022 Results, then select a province on the map or in the list. Choose a provincial candidate to compare local first-preference shares. For Open ballots choose the district first. Select a district to show its LLGs. A list-only result has no verified polygon match. Unavailable values are not zero. ANU seat data and PNGEC preliminary reports may differ.
+
+The 96 district shapes are simplified from the ANU CartoGIS [PNG electorate map](https://pngelections.devpolicy.org/electorate-maps/) (Open Electorate Boundary 2023 view), for indicative use. The 293 matched LLG outlines are simplified from [PNG National Statistics Office via OCHA](https://services6.arcgis.com/C0HVLQJI37vYnazu/ArcGIS/rest/services/PNG_adm3_pop/FeatureServer/0). These layers differ in age and administrative boundaries and are not official boundary determinations.
