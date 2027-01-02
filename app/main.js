@@ -13,11 +13,15 @@ if ('serviceWorker' in navigator) {
 }
 
 const $ = id => document.getElementById(id);
+let openHistory;
 let api, board, control, managementMap;
 function applyAccess(){
   const role=staff.role;
-  $('electionHistory').hidden=!['admin','management'].includes(role);
-  if(!$('electionHistory').hidden)historyPanel(()=>api);
+  $('historyShortcut').hidden=!['admin','management'].includes(role);
+  if(!$('historyShortcut').hidden){
+    openHistory=historyPanel(()=>api);
+    $('historyShortcut').onclick=()=>showTab('history');
+  }
   for(const btn of document.querySelectorAll('[data-tab]'))btn.hidden=!allowed(role,btn.dataset.tab);
   for(const item of document.querySelectorAll('[data-admin]'))item.hidden=role!=='admin';
   $('staffLabel').textContent=groups[role]+(role==='officer'?' • '+staff.llg+' / '+(staff.wards?.join(', ')??staff.ward??'All wards'):'');
@@ -78,6 +82,7 @@ function clearRecordPhotos() {
 }
 function showTab(name) {
   if(!staff || !allowed(staff.role,name))return;
+  if(name==='history')openHistory?.();
   if(name==='access')control?.load();
   if(name==='coverage'){board?.refresh();refreshSummary();}
   if (name !== 'register') stopCamera();
@@ -529,9 +534,9 @@ function connection(){
   $('reloadSummary').disabled=!live;
   $('householdSelect').disabled=!live;
   for(const b of document.querySelectorAll('[data-tab]')){
-    if(!['register','summary','drafts','coverage'].includes(b.dataset.tab)) b.disabled=!live;
+    if(!['register','summary','drafts','coverage','history'].includes(b.dataset.tab)) b.disabled=!live;
   }
-  if(!live && !['register','summary','drafts','coverage'].some(id=>!$(id).hidden))showTab('summary');
+  if(!live && !['register','summary','drafts','coverage','history'].some(id=>!$(id).hidden))showTab('summary');
 }
 async function refreshSummary(){
   if(!navigator.onLine || !api.session)return;

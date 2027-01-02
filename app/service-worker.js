@@ -1,5 +1,5 @@
 // Only public application files are cached. Authentication and records use the network.
-const CACHE = 'awari-shell-20270102-21';
+const CACHE = 'awari-shell-20270102-22';
 const SHELL = [
   './', './index.html', './styles.css', './main.js', './history.js', './access.js', './field.js', './atlas.js', './api.js',
   './modules.js', './drafts.js', './config.js', './geography.js', './manifest.webmanifest',

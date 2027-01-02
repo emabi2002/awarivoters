@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="pg.awari.voters.pilot3" android:versionCode="12" android:versionName="0.12-pilot">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="pg.awari.voters.pilot3" android:versionCode="13" android:versionName="0.13-pilot">
  <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="35"/>
  <uses-permission android:name="android.permission.INTERNET"/>
  <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>

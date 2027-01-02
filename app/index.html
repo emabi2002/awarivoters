@@ -34,28 +34,35 @@
 <label>Email<input type="email" name="email" required autocomplete="username"></label>
 <label>Password<input type="password" name="password" required autocomplete="current-password"></label>
 <button type="submit">Resume transfers</button><p id="renewError" role="alert"></p></form>
-<nav class="tabs" aria-label="Workspace"><button data-tab="summary" class="active">Dashboard</button><button data-tab="access" data-admin hidden>User access</button><button data-tab="coverage">Field coverage</button><button data-tab="register">Register</button><button data-tab="drafts">Transfers</button><button data-tab="records">Records</button><button data-tab="households">Household / Family Units</button><button data-tab="monitor">Desktop monitor</button><button data-tab="reviews">Review cases</button><button data-tab="roll">Common roll (later)</button><button data-tab="areas" data-admin hidden>Areas</button><button data-tab="audit" data-admin hidden>Audit</button><button data-tab="future">Future biometrics</button></nav>
+<nav class="tabs" aria-label="Workspace"><button data-tab="summary" class="active">Dashboard</button><button data-tab="history" hidden>2022 Results</button><button data-tab="access" data-admin hidden>User access</button><button data-tab="coverage">Field coverage</button><button data-tab="register">Register</button><button data-tab="drafts">Transfers</button><button data-tab="records">Records</button><button data-tab="households">Household / Family Units</button><button data-tab="monitor">Desktop monitor</button><button data-tab="reviews">Review cases</button><button data-tab="roll">Common roll (later)</button><button data-tab="areas" data-admin hidden>Areas</button><button data-tab="audit" data-admin hidden>Audit</button><button data-tab="future">Future biometrics</button></nav>
       <p id="staffLabel" class="muted"></p>
       <section id="summary" class="tab card">
 <h1>Registrations by LLG</h1>
-<details id="electionHistory" hidden>
-<summary>Historical results · 2022 general election</summary>
-<p>Compare registrations with historical participation. First-preference shares describe the 2022 count. They cannot predict a future result.</p>
-<div class="grid">
-<label>Province<select id="histProvince"></select></label>
-<label>District (2022)<select id="histDistrict"></select></label>
-<label>LLG<select id="histLlg"></select></label>
-<label>Ballot<select id="histKind"><option value="provincial">Provincial / Governor</option><option value="open">Open electorate</option></select></label></div>
-<label>Candidate or party<input type="search" id="histSearch" placeholder="Search within these results"></label>
-<button type="button" id="histGo" class="primary">Show results</button> <button type="button" id="histReload">Refresh history</button>
-<div id="histCurrent"></div><p id="histNotice" role="status"></p><div id="histResults"></div>
-</details>
+<button id="historyShortcut" class="primary" hidden>View 2022 results and map</button>
 <div class="metrics"><div><strong id="totalServer">...</strong><span>Registered on server</span></div><div><strong id="totalLocal">Locked</strong><span>Pending on device</span></div><div><strong id="totalLLG">...</strong><span>LLGs with registrations</span></div></div>
 <p id="asOf" role="status"></p>
 <button id="reloadSummary">Refresh totals</button> <button id="openQueue">Transfers</button>
 <label>Filter by province, district or LLG<input id="filterArea" type="search"></label>
 <table id="areaCounts"><thead><tr><th>LLG / District / Province</th><th>Registered</th><th>Pending</th></tr></thead><tbody id="areaRows"></tbody></table>
 <p class="muted">Totals cover all locations you can access. Pending transfers are separate. A record awaiting photo sync may appear in both columns.</p></section>
+<section id="history" class="tab card" hidden><div id="electionHistory">
+<h1>2022 election results</h1>
+<p>Compare registrations with historical participation. First-preference shares describe the 2022 count. They cannot predict a future result.</p>
+<div class="grid">
+<label>Province<select id="histProvince"></select></label>
+<label>District (2022)<select id="histDistrict"></select></label>
+<label>LLG<select id="histLlg"></select></label>
+<label>Ballot<select id="histKind"><option value="provincial">Provincial / Governor</option><option value="open">Open electorate</option></select></label></div>
+<label>Map by party<select id="histParty"><option value="">All candidates</option></select></label>
+<strong id="mapStats"></strong><div class="mapScroll"><svg id="provincePlot" viewBox="25 135 1130 780" role="img" aria-label="PNG provincial first preference map"></svg></div>
+<p id="mapKey"></p><small>Province totals use the selected ballot across the whole province. District and LLG filters apply to the returns below. Independent candidates are grouped separately.</small>
+<details><summary>All 22 provinces · votes and percentages</summary><div id="provinceList"></div></details>
+<small>Boundaries simplified from PNG NSO / OCHA ROAP via <a href="https://www.geoboundaries.org/" target="_blank" rel="noopener">geoBoundaries</a> · <a href="https://creativecommons.org/licenses/by/3.0/igo/" target="_blank" rel="noopener">CC BY 3.0 IGO</a></small>
+<h2>Candidate results</h2>
+<label>Candidate or party<input type="search" id="histSearch" placeholder="Search within these results"></label>
+<button type="button" id="histGo" class="primary">Show results</button> <button type="button" id="histReload">Refresh history</button>
+<div id="histCurrent"></div><p id="histNotice" role="status"></p><div id="histResults"></div>
+</div></section>
 <section id="coverage" class="tab card" hidden>
 <h1>Field coverage</h1>
 <section id="helaReport">

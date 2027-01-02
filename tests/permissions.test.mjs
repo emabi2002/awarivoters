@@ -54,3 +54,16 @@ test('historical names match the right current area only',()=>{
  assert.ok(!matchArea(pori,'Madang','Bogia','PORI'));
  assert.ok(matchArea({province:'Madang',district:'Bogia',llg:'Yawar'},'Madang','Bogia','YAWAR'));
 });
+
+import {provinceScores} from '../app/history.js';
+test('2022 map separates ballots, partial coverage, zero shares and missing data',()=>{
+ const r={province:'Hela',seat:'Hela Provincial',status:'ok',formal:100,candidates:[['A','One',75],['B','Two',25]]};
+ const data=[r,{...r,seat:'Tari Open',formal:500,candidates:[['C','One',500]]},{...r,seat:'Komo Open',status:'check'}];
+ const rows=provinceScores(data,false,'One');
+ assert.equal(rows.length,22);assert.equal(new Set(rows.map(r=>r.name)).size,22);
+ assert.equal(rows.find(x=>x.name==='Hela').ratio,.75);
+ assert.equal(rows.find(x=>x.name==='Madang').ratio,null);
+ const open=provinceScores(data,true,'Two').find(x=>x.name==='Hela');
+ assert.deepEqual([open.total,open.ratio,open.complete,open.seats],[500,0,1,2]);
+ assert.ok(allowed('management','history')&&allowed('admin','history')&&!allowed('officer','history'));
+});

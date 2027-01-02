@@ -108,3 +108,15 @@ select:disabled{color:#667984;background-color:#f1f5f6;opacity:1}
 .historicRow{border-top:1px solid #d5e3e8;padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px}
 .historicRow progress,.historicRow small{grid-column:1/-1;width:100%;accent-color:#008575}
 @media(max-width:540px){.historicRow{grid-template-columns:minmax(0,1fr)}}
+
+#historyShortcut{margin:10px 0}
+#history #electionHistory{margin:0;padding:0;background:transparent}
+#mapStats{display:block;color:#07485d;padding:12px;background:#e4f5ef;border-radius:8px}
+.mapScroll{overflow:auto;background:#e4f0f7;border-radius:10px;margin-top:10px}
+#provincePlot{display:block;width:100%;min-width:550px}
+#provincePlot path,#provincePlot g{cursor:pointer}
+#provincePlot path:hover{stroke:#db7300;stroke-width:4}
+#provinceList button{display:flex;align-items:center;gap:8px;flex-wrap:wrap;text-align:left;width:100%;margin-bottom:5px}
+#provinceList strong{margin-left:auto}
+#provinceList button[aria-pressed=true]{border:2px solid #07827b}
+#histResults details{border:1px solid #d5e3e8}

@@ -4,7 +4,7 @@ export const levels=['province','district','llg','ward'];
 export const matchesScope=(staff,person)=>staff?.active===true && staff.role==='officer' &&
   levels.every(k=>typeof person[k]==='string' && person[k].trim().length>0 &&
     (k==='ward' && Array.isArray(staff.wards) ? staff.wards.includes(person.ward) : person[k]===staff[k] || (k==='ward' && staff.ward===null)));
-export const allowed=(role,tab)=>role==='admin'||(role==='management'&&tab==='summary')||
+export const allowed=(role,tab)=>role==='admin'||(role==='management'&&['summary','history'].includes(tab))||
   (role==='officer'&&['summary','register','drafts','records','households','reviews'].includes(tab));
 export const sameAccess=(before,after)=>!!after?.active && before?.user_id===after.user_id && before.role===after.role &&
   (after.role!=='officer'||(levels.every(k=>before[k]===after[k])&&JSON.stringify(before.wards??null)===JSON.stringify(after.wards??null)));
