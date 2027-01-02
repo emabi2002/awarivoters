@@ -21,3 +21,15 @@ for (const size of [192, 512]) {
   await cp(join('app', 'icons', `awari-${size}.png`), join(destination, 'icons', `awari-${size}.png`));
 }
 console.log('Built Awari staging app in dist/');
+
+// Give each released stylesheet a distinct URL, including on devices with an old worker.
+const {createHash}=await import('node:crypto');
+const css=await readFile(join(destination,'styles.css'));
+const revision=createHash('sha256').update(css).digest('hex').slice(0,16);
+const asset='styles-'+revision+'.css';
+await writeFile(join(destination,asset),css);
+for(const file of ['index.html','service-worker.js']){
+ const path=join(destination,file);
+ const src=await readFile(path,'utf8');
+ await writeFile(path,src.replaceAll('styles.css',asset).replace('awari-shell-20270102-24','awari-shell-20270102-24-'+revision));
+}

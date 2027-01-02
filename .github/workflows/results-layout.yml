@@ -45,4 +45,16 @@ jobs:
               width,scroll,side=page.evaluate("""()=>[document.querySelector('.shell').offsetWidth,document.documentElement.scrollWidth,document.querySelector('.resultColumn').offsetLeft>document.querySelector('.mapColumn').offsetLeft]""")
               print('VIEW',w,width,scroll,side)
               assert width>=w*.95 and scroll<=w and side==(w>=1050)
+            page.evaluate("""()=>{
+              document.querySelector('#history').hidden=true;
+              document.querySelector('#summary').hidden=false;
+              document.querySelectorAll('.tabs button,#lock,#signOut,#historyShortcut').forEach(e=>e.hidden=false);
+              document.querySelector('#network').textContent='Connected';
+            }""")
+            for w in [390,768,1080,1366,1440,1913,1920,2560]:
+              page.set_viewport_size({'width':w,'height':940})
+              dims=page.evaluate("""()=>{const card=document.querySelector('#summary').getBoundingClientRect(),nav=document.querySelector('.tabs');return [card.x,card.width,nav.scrollWidth-nav.clientWidth,document.documentElement.scrollWidth]}""")
+              print('DASHBOARD',w,dims)
+              assert dims[0]<=20 and dims[1]>=w-41 and dims[2]<=1 and dims[3]<=w
+            assert 'styles-' in page.locator('link[rel=stylesheet]').get_attribute('href')
           PY
