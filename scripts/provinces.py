@@ -9,10 +9,11 @@ for id in set(re.findall(r'[a-f0-9]{32}',s)):
  for a in data['operationalLayers']:
   print('LAYER',a.get('title'),a.get('url'),a.keys())
   u=a.get('url')
-  if not u:continue
+  if not u or 'arcgisonline' in u or '/query' in u:continue
   meta=requests.get(u+'?f=json',timeout=30).json()
   print('META',str(meta.get('copyrightText')),str(meta.get('fields'))[:500])
   if not ('FeatureServer' in u or 'MapServer' in u):continue
+  if not meta.get('fields'):continue
   r=requests.get(u+'/query',params=dict(where='1=1',outFields='*',outSR=4326,f='geojson',maxAllowableOffset=.002),timeout=80).json()
   print('ROWS',len(r.get('features',[])),str(r)[:350])
   if len(r.get('features',[])) in range(89,130):
