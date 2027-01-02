@@ -2,11 +2,11 @@
 
 Private field registration prototype for the Awari team. This is separate from Papua New Guinea Electoral Commission enrolment and cannot change the official roll.
 
-## Android APK · 0.12 pilot
+## Android APK · 0.13 pilot
 
-**[Download AwariVoters-Android.zip](https://github.com/emabi2002/awarivoters/actions/runs/53217706699/artifacts/18432841448)** · [View the verified build](https://github.com/emabi2002/awarivoters/actions/runs/53217706699)
+**[Download AwariVoters-Android.zip](https://github.com/emabi2002/awarivoters/actions/runs/53220310093/artifacts/18432694688)** · [View the verified build](https://github.com/emabi2002/awarivoters/actions/runs/53220310093)
 
-Version 0.12 adds Dashboard > Historical results for administrators and management. In User access, choose Assign and enable, select a group and save access. Disable accounts before deleting logins. Registration permissions include Single Ward, Multiple Wards and Entire LLG permissions.
+Version 0.13 adds 2022 Results and the provincial party map for administrators and management. In User access, choose Assign and enable, select a group and save access. Disable accounts before deleting logins. Registration permissions include Single Ward, Multiple Wards and Entire LLG permissions.
 
 1. Sign in to GitHub. If the download does not start, open the verified build and select **AwariVoters-Android** under **Artifacts**.
 2. Extract the ZIP and open **AwariVoters.apk** on your Android phone. The file ending in `.sha256` is only for verification.
