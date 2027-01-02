@@ -1,0 +1,18 @@
+name: Prepare provincial outlines
+on:
+  push:
+    paths: ['.github/workflows/provinces.yml','scripts/provinces.py']
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install -q shapely requests
+      - run: python scripts/provinces.py
